@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Client\AuthController;
 use App\Http\Controllers\Api\V1\Client\CheckoutController;
 use App\Http\Controllers\Api\V1\Client\ItemController;
 use App\Http\Controllers\Api\V1\Client\OrderController;
+use App\Http\Controllers\Api\V1\Client\PropertyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,10 +24,17 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+Route::get('properties', [PropertyController::class, 'index']);
+Route::get('properties/{property}', [PropertyController::class, 'show']);
+
 Route::middleware(['auth:api'])->group(function () {
     Route::post('broker/register', [AuthController::class, 'brokerCreateAccount']);
     Route::post('company/register', [AuthController::class, 'companyCreateAccount']);
     Route::post('owner/register', [AuthController::class, 'ownerCreateAccount']);
+
+    Route::post('properties', [PropertyController::class, 'store']);
+    Route::match(['put', 'patch'], 'properties/{property}', [PropertyController::class, 'update']);
+    Route::delete('properties/{property}', [PropertyController::class, 'destroy']);
 
     Route::get('items', [ItemController::class, 'index']);
     Route::get('items/{item}', [ItemController::class, 'show']);
