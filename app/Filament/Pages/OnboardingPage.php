@@ -14,6 +14,11 @@ class OnboardingPage extends Page
 
     protected static string $view = 'filament.pages.placeholder';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('filament.nav.onboarding');
