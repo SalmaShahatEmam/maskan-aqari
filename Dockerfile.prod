@@ -51,6 +51,10 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php/local.ini /usr/local/etc/php/conf.d/local.ini
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 
+# Allow Debian's default-mysql-client (MariaDB) to load schema dumps against MySQL 8.0 over the internal Docker network
+RUN mkdir -p /etc/mysql/conf.d \
+    && printf "[client]\nskip-ssl\n" > /etc/mysql/conf.d/disable-ssl.cnf
+
 WORKDIR /var/www/html
 
 # ==========================================
