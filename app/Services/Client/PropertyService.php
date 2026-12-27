@@ -1,0 +1,162 @@
+<?php
+
+namespace App\Services\Client;
+
+use App\Enum\PropertyStatusEnum;
+use App\Enum\UserTypeEnum;
+use App\Http\Requests\Api\V1\Client\PropertyRequest;
+use App\Models\Company;
+use App\Models\Property;
+use App\Models\Role;
+use App\Models\User;
+use App\Repositories\Contracts\PropertyContract;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+
+class PropertyService
+{
+    public function __construct(
+        private readonly PropertyContract $repository
+    ) {
+    }
+
+    public function resolveCompany(User $user): Company
+    {
+        if (!in_array($user->type, UserTypeEnum::companyTypes(), true)) {
+            throw new AccessDeniedHttpException(__('Forbidden'));
+        }
+
+        $company = $this->resolvePublisher($user);
+
+        if (!$company instanceof Company) {
+            throw new AccessDeniedHttpException(__('Forbidden'));
+        }
+
+        return $company;
+    }
+
+    public function create(User $user, PropertyRequest $request): Property
+    {
+        $publisher = $this->resolvePublisher($user);
+
+        if (!$publisher) {
+            throw new AccessDeniedHttpException(
+                __('You must complete a company, broker, or owner profile before adding a property.')
+            );
+        }
+
+        $validated = $request->validated();
+        $amenities = $validated['amenities'] ?? [];
+        $data = Arr::except($validated, ['amenities', 'cover', 'gallery']);
+
+        $data['publisher_id'] = $publisher->id;
+        $data['publisher_type'] = $publisher::class;
+        $data['created_by'] = $user->id;
+        $data['employee_id'] = $user->type === UserTypeEnum::COMPANY_EMPLOYEE
+            ? $user->employee?->id
+            : null;
+        $data['status'] = $data['status'] ?? PropertyStatusEnum::PUBLISHED->value;
+        $data['is_active'] = true;
+
+        return DB::transaction(function () use ($request, $data, $amenities) {
+            $property = $this->repository->create($data);
+
+            if (!empty($amenities)) {
+                $property->amenities()->sync($amenities);
+            }
+
+            $this->syncMedia($property, $request);
+
+            return $property;
+        });
+    }
+
+    public function update(User $user, Property $property, PropertyRequest $request): Property
+    {
+        $publisher = $this->resolvePublisher($user);
+
+        if (!$this->ownsProperty($publisher, $property)) {
+            throw new AccessDeniedHttpException(__('Forbidden'));
+        }
+
+        $validated = $request->validated();
+        $hasAmenities = array_key_exists('amenities', $validated);
+        $amenities = $validated['amenities'] ?? [];
+        $data = Arr::except($validated, ['amenities', 'cover', 'gallery']);
+
+        return DB::transaction(function () use ($request, $property, $data, $hasAmenities, $amenities) {
+            if (!empty($data)) {
+                $property->update($data);
+            }
+
+            if ($hasAmenities) {
+                $property->amenities()->sync($amenities);
+            }
+
+            $this->syncMedia($property, $request);
+
+            return $property;
+        });
+    }
+
+    public function delete(User $user, Property $property): void
+    {
+        $publisher = $this->resolvePublisher($user);
+
+        if (!$this->ownsProperty($publisher, $property)) {
+            throw new AccessDeniedHttpException(__('Forbidden'));
+        }
+
+        if (
+            $user->type === UserTypeEnum::COMPANY_EMPLOYEE
+            && !$user->roles()->where('slug', Role::ROLE_COMPANY_MANAGER)->exists()
+        ) {
+            throw new AccessDeniedHttpException(__('You do not have permission to delete properties.'));
+        }
+
+        $property->delete();
+    }
+
+    public function resolvePublisher(?User $user): ?Model
+    {
+        if (!$user) {
+            return null;
+        }
+
+        if (in_array($user->type, UserTypeEnum::companyTypes(), true)) {
+            return $user->company_id ? Company::find($user->company_id) : $user->ownedCompany()->first();
+        }
+
+        if ($user->type === UserTypeEnum::BROKER) {
+            return $user->broker()->first();
+        }
+
+        if ($user->type === UserTypeEnum::OWNER) {
+            return $user->owner()->first();
+        }
+
+        return null;
+    }
+
+    public function ownsProperty(?Model $publisher, Property $property): bool
+    {
+        return $publisher !== null
+            && $property->publisher_type === $publisher::class
+            && (int) $property->publisher_id === (int) $publisher->id;
+    }
+
+    private function syncMedia(Property $property, PropertyRequest $request): void
+    {
+        if ($request->hasFile('cover')) {
+            $property->addMediaFromRequest('cover')->toMediaCollection('cover');
+        }
+
+        if ($request->hasFile('gallery')) {
+            foreach ($request->file('gallery') as $image) {
+                $property->addMedia($image)->toMediaCollection('gallery');
+            }
+        }
+    }
+}

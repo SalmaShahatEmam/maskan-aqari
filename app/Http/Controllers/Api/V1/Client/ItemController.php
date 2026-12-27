@@ -18,6 +18,11 @@ class ItemController extends Controller
     {
     }
 
+    /**
+     * List Active Items.
+     *
+     * Return a paginated list of active items with optional filtering and sorting.
+     */
     public function index(Request $request): JsonResponse
     {
         $limit = max(1, min((int) $request->input('limit', 10), 100));
@@ -36,6 +41,11 @@ class ItemController extends Controller
         ]);
     }
 
+    /**
+     * Show Item Details.
+     *
+     * Return details for a single active item. Returns 404 if the item is inactive.
+     */
     public function show(Item $item): JsonResponse
     {
         if (! $item->is_active) {

@@ -17,6 +17,11 @@ class CheckoutController extends Controller
 {
     use ApiResponseTrait;
 
+    /**
+     * List Supported Payment Providers.
+     *
+     * Return the supported checkout payment providers and methods.
+     */
     public function paymentMethods(PaymentService $paymentService): JsonResponse
     {
         return $this->respondWithSuccess(__('Payment methods list'), [
@@ -24,6 +29,11 @@ class CheckoutController extends Controller
         ]);
     }
 
+    /**
+     * Initiate Order Checkout.
+     *
+     * Initiate a payment session for an order owned by the authenticated user and return checkout details.
+     */
     public function checkout(
         CheckoutOrderRequest $request,
         Order $order,

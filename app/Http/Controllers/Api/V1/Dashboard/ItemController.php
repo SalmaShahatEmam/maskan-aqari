@@ -27,6 +27,11 @@ class ItemController extends BaseApiController
         }
     }
 
+    /**
+     * List Active Items.
+     *
+     * Return all active items without pagination.
+     */
     public function active(): JsonResponse
     {
         $items = $this->repository->search(
@@ -40,6 +45,11 @@ class ItemController extends BaseApiController
         ]);
     }
 
+    /**
+     * Create Item.
+     *
+     * Store a new item in the catalog.
+     */
     public function store(ItemRequest $request): JsonResponse
     {
         $item = $this->repository->create($request->validated());
@@ -49,6 +59,11 @@ class ItemController extends BaseApiController
         ]);
     }
 
+    /**
+     * Show Item Details.
+     *
+     * Return details for a single item.
+     */
     public function show(Item $item): JsonResponse
     {
         return $this->respondWithSuccess(__('Item details'), [
@@ -56,6 +71,11 @@ class ItemController extends BaseApiController
         ]);
     }
 
+    /**
+     * Update Item.
+     *
+     * Update an existing item's details.
+     */
     public function update(ItemRequest $request, Item $item): JsonResponse
     {
         $item = $this->repository->update($item, $request->validated());
@@ -65,6 +85,11 @@ class ItemController extends BaseApiController
         ]);
     }
 
+    /**
+     * Delete Item.
+     *
+     * Delete an item if it can be removed.
+     */
     public function destroy(Item $item): JsonResponse
     {
         $deleted = $this->repository->remove($item);
@@ -76,6 +101,11 @@ class ItemController extends BaseApiController
         return $this->respondWithSuccess(trans('messages.responses.deleted'));
     }
 
+    /**
+     * Toggle Item Active Status.
+     *
+     * Enable or disable an item's active status.
+     */
     public function toggleActive(Item $item): JsonResponse
     {
         $item = $this->repository->toggleActive($item);

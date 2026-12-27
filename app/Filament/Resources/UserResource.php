@@ -25,6 +25,11 @@ class UserResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function getModelLabel(): string
+    {
+        return __('filament.users.model_label');
+    }
+
     public static function getNavigationLabel(): string
     {
         return __('filament.nav.users');
@@ -39,18 +44,21 @@ class UserResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make('Account Details')
+                Forms\Components\Section::make(__('filament.users.sections.account_details'))
                     ->columns(2)
                     ->schema([
                         Forms\Components\TextInput::make('name')
+                            ->label(__('filament.users.fields.name'))
                             ->required()
                             ->maxLength(255),
                         Forms\Components\TextInput::make('email')
+                            ->label(__('filament.users.fields.email'))
                             ->email()
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(255),
                         Forms\Components\TextInput::make('mobile')
+                            ->label(__('filament.users.fields.mobile'))
                             ->tel()
                             ->nullable()
                             ->unique(ignoreRecord: true)
@@ -58,28 +66,33 @@ class UserResource extends Resource
                         Forms\Components\Grid::make(2)
                             ->schema([
                                 Forms\Components\TextInput::make('country_code')
+                                    ->label(__('filament.users.fields.country_code'))
                                     ->nullable()
                                     ->maxLength(10),
                                 Forms\Components\TextInput::make('iso_code')
+                                    ->label(__('filament.users.fields.iso_code'))
                                     ->nullable()
                                     ->maxLength(10),
                             ]),
                     ]),
 
-                Forms\Components\Section::make('Access, Role & Status')
+                Forms\Components\Section::make(__('filament.users.sections.access_role_status'))
                     ->columns(2)
                     ->schema([
                         Forms\Components\Select::make('type')
+                            ->label(__('filament.users.fields.type'))
                             ->options(self::userTypeOptions())
                             ->default(UserTypeEnum::ADMIN)
                             ->required()
                             ->native(false),
                         Forms\Components\Select::make('status')
+                            ->label(__('filament.users.fields.status'))
                             ->options(self::userStatusOptions())
                             ->default(UserStatusEnum::ACTIVE)
                             ->required()
                             ->native(false),
                         Forms\Components\Select::make('roles')
+                            ->label(__('filament.users.fields.roles'))
                             ->relationship(
                                 name: 'roles',
                                 titleAttribute: 'slug',
@@ -90,17 +103,18 @@ class UserResource extends Resource
                             ->preload()
                             ->searchable(),
                         Forms\Components\Toggle::make('is_active')
-                            ->label('Active')
+                            ->label(__('filament.users.fields.is_active'))
                             ->default(true)
                             ->inline(false),
                         Forms\Components\TextInput::make('password')
+                            ->label(__('filament.users.fields.password'))
                             ->password()
                             ->revealable()
                             ->minLength(8)
                             ->maxLength(255)
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->dehydrated(fn (?string $state): bool => filled($state))
-                            ->helperText('Leave blank while editing to keep the current password.'),
+                            ->helperText(__('filament.users.helpers.password')),
                     ]),
             ]);
     }
@@ -108,19 +122,56 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(function (Builder $query): Builder {
+                return $query->where(function (Builder $q): void {
+                    $q->whereNull('users.email')
+                        ->orWhere('users.email', '')
+                        ->orWhereRaw(
+                            'users.id = COALESCE('
+                            . '(SELECT MAX(u2.id) FROM users u2 WHERE LOWER(u2.email) = LOWER(users.email) AND u2.deleted_at IS NULL), '
+                            . '(SELECT MAX(u3.id) FROM users u3 WHERE LOWER(u3.email) = LOWER(users.email))'
+                            . ')'
+                        );
+                });
+            })
             ->columns([
                 Tables\Columns\TextColumn::make('id')
+                    ->label(__('filament.users.fields.id'))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
-                    ->searchable()
-                    ->sortable(),
+                    ->label(__('filament.users.fields.name'))
+                    ->state(fn (User $record): ?string => self::resolveDisplayName($record))
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->where(function (Builder $q) use ($search): void {
+                            $q->where('name', 'LIKE', "%{$search}%")
+                                ->orWhereHas('broker', fn (Builder $b) => $b
+                                    ->where('name', 'LIKE', "%{$search}%")
+                                    ->orWhere('display_name', 'LIKE', "%{$search}%"))
+                                ->orWhereHas('owner', fn (Builder $o) => $o
+                                    ->where('name', 'LIKE', "%{$search}%"))
+                                ->orWhereHas('ownedCompany', fn (Builder $c) => $c
+                                    ->where('name', 'LIKE', "%{$search}%"))
+                                ->orWhereHas('employee', fn (Builder $e) => $e
+                                    ->where('name', 'LIKE', "%{$search}%"))
+                                ->orWhereHas('company', fn (Builder $c) => $c
+                                    ->where('name', 'LIKE', "%{$search}%"));
+                        });
+                    })
+                    ->sortable()
+                    ->limit(24)
+                    ->tooltip(fn (User $record): ?string => self::resolveDisplayName($record)),
                 Tables\Columns\TextColumn::make('email')
+                    ->label(__('filament.users.fields.email'))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->limit(26)
+                    ->tooltip(fn (User $record): ?string => $record->email),
                 Tables\Columns\TextColumn::make('mobile')
+                    ->label(__('filament.users.fields.mobile'))
                     ->searchable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('type')
+                    ->label(__('filament.users.fields.type'))
                     ->badge()
                     ->formatStateUsing(fn (?string $state): string => self::userTypeOptions()[$state] ?? (string) $state)
                     ->color(fn (?string $state): string => match ($state) {
@@ -128,11 +179,14 @@ class UserResource extends Resource
                         UserTypeEnum::COMPANY_OWNER => 'info',
                         UserTypeEnum::COMPANY_EMPLOYEE => 'warning',
                         UserTypeEnum::BROKER => 'primary',
+                        UserTypeEnum::OWNER => 'success',
                         default => 'gray',
                     })
                     ->sortable(),
                 Tables\Columns\TextColumn::make('status')
+                    ->label(__('filament.users.fields.status'))
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => self::userStatusOptions()[$state] ?? (string) $state)
                     ->color(fn (?string $state): string => match ($state) {
                         UserStatusEnum::ACTIVE => 'success',
                         UserStatusEnum::PENDING => 'warning',
@@ -141,33 +195,40 @@ class UserResource extends Resource
                     })
                     ->sortable(),
                 Tables\Columns\IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label(__('filament.users.fields.is_active'))
                     ->boolean()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('roles.slug')
-                    ->label('Roles')
+                    ->label(__('filament.users.fields.roles'))
                     ->badge()
-                    ->separator(','),
+                    ->formatStateUsing(fn (?string $state): string => self::translateRole($state))
+                    ->separator(',')
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('created_at')
+                    ->label(__('filament.users.fields.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('type')
+                    ->label(__('filament.users.fields.type'))
                     ->options(self::userTypeOptions()),
                 Tables\Filters\SelectFilter::make('status')
+                    ->label(__('filament.users.fields.status'))
                     ->options(self::userStatusOptions()),
                 Tables\Filters\TernaryFilter::make('is_active')
-                    ->label('Active'),
+                    ->label(__('filament.users.fields.is_active')),
                 Tables\Filters\TrashedFilter::make(),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
-                Tables\Actions\ForceDeleteAction::make(),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\ViewAction::make(),
+                    Tables\Actions\EditAction::make(),
+                    Tables\Actions\DeleteAction::make(),
+                    Tables\Actions\RestoreAction::make(),
+                    Tables\Actions\ForceDeleteAction::make(),
+                ]),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -197,9 +258,31 @@ class UserResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->with(['broker', 'owner', 'ownedCompany', 'employee', 'company'])
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
+    }
+
+    private static function resolveDisplayName(User $record): ?string
+    {
+        $candidates = [
+            $record->name,
+            $record->broker?->name,
+            $record->broker?->display_name,
+            $record->owner?->name,
+            $record->ownedCompany?->name,
+            $record->employee?->name,
+            $record->company?->name,
+        ];
+
+        foreach ($candidates as $value) {
+            if (filled($value)) {
+                return trim((string) $value);
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -208,11 +291,12 @@ class UserResource extends Resource
     private static function userTypeOptions(): array
     {
         return [
-            UserTypeEnum::ADMIN => 'Admin',
-            UserTypeEnum::INDIVIDUAL => 'Individual',
-            UserTypeEnum::BROKER => 'Broker',
-            UserTypeEnum::COMPANY_OWNER => 'Company Owner',
-            UserTypeEnum::COMPANY_EMPLOYEE => 'Company Employee',
+            UserTypeEnum::ADMIN => __('filament.users.types.admin'),
+            UserTypeEnum::INDIVIDUAL => __('filament.users.types.individual'),
+            UserTypeEnum::OWNER => __('filament.users.types.owner'),
+            UserTypeEnum::BROKER => __('filament.users.types.broker'),
+            UserTypeEnum::COMPANY_OWNER => __('filament.users.types.company_owner'),
+            UserTypeEnum::COMPANY_EMPLOYEE => __('filament.users.types.company_employee'),
         ];
     }
 
@@ -222,10 +306,22 @@ class UserResource extends Resource
     private static function userStatusOptions(): array
     {
         return [
-            UserStatusEnum::ACTIVE => 'Active',
-            UserStatusEnum::PENDING => 'Pending',
-            UserStatusEnum::SUSPENDED => 'Suspended',
-            UserStatusEnum::REJECTED => 'Rejected',
+            UserStatusEnum::ACTIVE => __('filament.users.statuses.ACTIVE'),
+            UserStatusEnum::PENDING => __('filament.users.statuses.PENDING'),
+            UserStatusEnum::SUSPENDED => __('filament.users.statuses.SUSPENDED'),
+            UserStatusEnum::REJECTED => __('filament.users.statuses.REJECTED'),
         ];
+    }
+
+    private static function translateRole(?string $slug): string
+    {
+        if (blank($slug)) {
+            return '';
+        }
+
+        $key = 'filament.users.roles.' . $slug;
+        $translated = __($key);
+
+        return $translated === $key ? $slug : $translated;
     }
 }

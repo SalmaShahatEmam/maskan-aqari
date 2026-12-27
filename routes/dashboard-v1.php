@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Dashboard\ActivityHistoryController;
+use App\Http\Controllers\Api\V1\Dashboard\AmenityController;
 use App\Http\Controllers\Api\V1\Dashboard\AssistantController;
 use App\Http\Controllers\Api\V1\Dashboard\AuthController;
 use App\Http\Controllers\Api\V1\Dashboard\CategoryController;
+use App\Http\Controllers\Api\V1\Dashboard\FaqController;
 use App\Http\Controllers\Api\V1\Dashboard\ItemController;
 use App\Http\Controllers\Api\V1\Dashboard\LocationController;
 use App\Http\Controllers\Api\V1\Dashboard\OrderController;
 use App\Http\Controllers\Api\V1\Dashboard\PermissionController;
+use App\Http\Controllers\Api\V1\Dashboard\PrivacyPolicySectionController;
 use App\Http\Controllers\Api\V1\Dashboard\ProjectController;
 use App\Http\Controllers\Api\V1\Dashboard\ResourceController;
 use App\Http\Controllers\Api\V1\Dashboard\RoleController;
@@ -111,6 +114,21 @@ Route::middleware(['auth:api'])->group(function () {
     Route::get('active-suppliers', [SupplierController::class, 'active']);
     Route::apiResource('suppliers', SupplierController::class);
     Route::get('suppliers/{supplier}/toggle-active', [SupplierController::class, 'toggleActive']);
+
+    // Amenities
+    Route::get('active-amenities', [AmenityController::class, 'active']);
+    Route::apiResource('amenities', AmenityController::class);
+    Route::get('amenities/{amenity}/toggle-active', [AmenityController::class, 'toggleActive']);
+
+    // FAQs
+    Route::get('active-faqs', [FaqController::class, 'active']);
+    Route::apiResource('faqs', FaqController::class);
+    Route::get('faqs/{faq}/toggle-active', [FaqController::class, 'toggleActive']);
+
+    // Privacy Policy
+    Route::get('active-privacy-policy', [PrivacyPolicySectionController::class, 'active']);
+    Route::apiResource('privacy-policy', PrivacyPolicySectionController::class);
+    Route::get('privacy-policy/{privacyPolicy}/toggle-active', [PrivacyPolicySectionController::class, 'toggleActive']);
 
     // Items
     Route::get('active-items', [ItemController::class, 'active']);

@@ -12,11 +12,13 @@ use App\Models\Company;
 use App\Models\Owner;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\AdminNotification;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class AuthClientService extends AuthAbstract
@@ -78,7 +80,7 @@ class AuthClientService extends AuthAbstract
             ]);
 
             $user->access_token = $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken;
-            $this->handelMailOTP($user);
+       //     $this->handelMailOTP($user);
 
             return $user->load(['roles']);
         });
@@ -185,6 +187,21 @@ class AuthClientService extends AuthAbstract
             $user->update(['type' => UserTypeEnum::BROKER]);
             $this->assignRoleBySlug($user, Role::ROLE_BROKER, 'Broker', 'بروكر');
 
+            // ... بعد إنشاء $broker وخروجك من DB::transaction()
+$admins = User::where('type', UserTypeEnum::ADMIN)->get();
+
+Notification::send($admins, new AdminNotification([
+    'title' => [
+        'ar' => 'طلب تسجيل بروكر جديد',
+        'en' => 'New Broker Registration Request',
+    ],
+    'body' => [
+        'ar' => "تم تسجيل بروكر جديد: {$broker->name}",
+        'en' => "A new broker registered: {$broker->name}",
+    ],
+    'id' => $broker->id,
+    'type' => 'broker',
+], ['database'])); // أو ['mail', 'database'] لو عايزة إيميل كمان
             return $broker->load(['user.roles']);
         });
     }

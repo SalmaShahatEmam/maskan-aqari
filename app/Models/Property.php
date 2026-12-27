@@ -29,6 +29,7 @@ class Property extends Model implements HasMedia
         'publisher_id',
         'publisher_type',
         'created_by',
+        'employee_id',
         'title',
         'property_type',
         'description',
@@ -98,6 +99,7 @@ class Property extends Model implements HasMedia
         'max_monthly_price',
         'publisher_type',
         'publisher_id',
+        'employee_id',
     ];
 
     public function registerMediaCollections(): void
@@ -189,6 +191,11 @@ class Property extends Model implements HasMedia
         return $query->where('publisher_id', $publisherId);
     }
 
+    public function scopeOfEmployee_id(Builder $query, mixed $employeeId): Builder
+    {
+        return $query->where('employee_id', $employeeId);
+    }
+
     # Accessors
     protected function coverUrl(): Attribute
     {
@@ -216,6 +223,11 @@ class Property extends Model implements HasMedia
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'employee_id');
     }
 
     public function city(): BelongsTo

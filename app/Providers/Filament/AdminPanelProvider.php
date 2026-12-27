@@ -31,7 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName(config('app.name', 'Admin Dashboard'))
+            ->brandName('MASKAN')
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Light)
             ->colors([

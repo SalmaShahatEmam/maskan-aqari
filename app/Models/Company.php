@@ -159,6 +159,11 @@ class Company extends Model implements HasMedia
             ->where('type', UserTypeEnum::COMPANY_EMPLOYEE);
     }
 
+    public function companyEmployees(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'company_id');
+    }
+
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class, 'city_id');
@@ -172,5 +177,10 @@ class Company extends Model implements HasMedia
     public function properties(): MorphMany
     {
         return $this->morphMany(Property::class, 'publisher');
+    }
+
+    public function commissionPlans(): HasMany
+    {
+        return $this->hasMany(CompanyCommissionPlan::class, 'company_id');
     }
 }

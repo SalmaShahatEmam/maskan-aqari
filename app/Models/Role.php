@@ -18,6 +18,7 @@ class   Role extends  \Spatie\Permission\Models\Role
     public const ROLE_OWNER = 'owner';
     public const ROLE_BROKER = 'broker';
     public const ROLE_COMPANY_OWNER = 'company-owner';
+    public const ROLE_COMPANY_MANAGER = 'company-manager';
     public const ROLE_COMPANY_EMPLOYEE = 'company-employee';
 
 

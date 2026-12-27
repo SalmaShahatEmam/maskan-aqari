@@ -60,7 +60,7 @@ class User extends Authenticatable implements HasMedia, FilamentUser, HasAvatar
     ];
 
     protected $appends = [
-        'avatar',"city_name" , "image" , "qr"  , "status"
+        'avatar', 'city_name', 'image', 'qr',
     ];
     /**
      * The attributes that should be cast.
@@ -204,6 +204,11 @@ class User extends Authenticatable implements HasMedia, FilamentUser, HasAvatar
     public function owner(): HasOne
     {
         return $this->hasOne(Owner::class, 'user_id', 'id');
+    }
+
+    public function employee(): HasOne
+    {
+        return $this->hasOne(Employee::class, 'user_id', 'id');
     }
     public function transactions()
     {

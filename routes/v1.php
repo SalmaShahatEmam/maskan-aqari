@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Client\AmenityController;
 use App\Http\Controllers\Api\V1\Client\AuthController;
 use App\Http\Controllers\Api\V1\Client\CheckoutController;
+use App\Http\Controllers\Api\V1\Client\CompanyCommissionPlanController;
+use App\Http\Controllers\Api\V1\Client\EmployeeController;
+use App\Http\Controllers\Api\V1\Client\FaqController;
 use App\Http\Controllers\Api\V1\Client\ItemController;
 use App\Http\Controllers\Api\V1\Client\OrderController;
+use App\Http\Controllers\Api\V1\Client\PrivacyPolicyController;
 use App\Http\Controllers\Api\V1\Client\PropertyController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +29,9 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+Route::get('amenities', [AmenityController::class, 'index']);
+Route::get('faqs', [FaqController::class, 'index']);
+Route::get('privacy-policy', [PrivacyPolicyController::class, 'index']);
 Route::get('properties', [PropertyController::class, 'index']);
 Route::get('properties/{property}', [PropertyController::class, 'show']);
 
@@ -31,6 +39,26 @@ Route::middleware(['auth:api'])->group(function () {
     Route::post('broker/register', [AuthController::class, 'brokerCreateAccount']);
     Route::post('company/register', [AuthController::class, 'companyCreateAccount']);
     Route::post('owner/register', [AuthController::class, 'ownerCreateAccount']);
+
+    Route::get('company/properties', [PropertyController::class, 'companyIndex']);
+
+    Route::prefix('company/commission-plans')->controller(CompanyCommissionPlanController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::get('/{commissionPlan}', 'show');
+        Route::match(['put', 'patch'], '/{commissionPlan}', 'update');
+        Route::delete('/{commissionPlan}', 'destroy');
+    });
+
+    Route::prefix('company/employees')->controller(EmployeeController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::get('/{employee}', 'show');
+        Route::match(['put', 'patch'], '/{employee}', 'update');
+        Route::patch('/{employee}/toggle-active', 'toggleActive');
+        Route::post('/{employee}/resend-invitation', 'resendInvitation');
+        Route::delete('/{employee}', 'destroy');
+    });
 
     Route::post('properties', [PropertyController::class, 'store']);
     Route::match(['put', 'patch'], 'properties/{property}', [PropertyController::class, 'update']);

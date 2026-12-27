@@ -34,6 +34,10 @@ class RoleSeeder extends Seeder
                 'name' => ['ar' => 'مالك شركة', 'en' => 'Company Owner'],
             ],
             [
+                'slug' => Role::ROLE_COMPANY_MANAGER,
+                'name' => ['ar' => 'مدير شركة', 'en' => 'Company Manager'],
+            ],
+            [
                 'slug' => Role::ROLE_COMPANY_EMPLOYEE,
                 'name' => ['ar' => 'موظف شركة', 'en' => 'Company Employee'],
             ],

@@ -34,6 +34,11 @@ class OrderController extends BaseApiController
         }
     }
 
+    /**
+     * Create Order.
+     *
+     * Create a new order on behalf of a specified user.
+     */
     public function store(OrderRequest $request, CreateOrderAction $createOrderAction): JsonResponse
     {
         $validated = $request->validated();
@@ -50,6 +55,11 @@ class OrderController extends BaseApiController
         ]);
     }
 
+    /**
+     * Show Order Details.
+     *
+     * Return details for a single order including user, items, and payments.
+     */
     public function show(Order $order): JsonResponse
     {
         $order->loadMissing(['user', 'orderItems.item', 'payments']);
@@ -59,6 +69,11 @@ class OrderController extends BaseApiController
         ]);
     }
 
+    /**
+     * Update Order.
+     *
+     * Update an existing order's details.
+     */
     public function update(OrderRequest $request, Order $order): JsonResponse
     {
         $order = $this->repository->update($order, $request->validated());
@@ -69,6 +84,11 @@ class OrderController extends BaseApiController
         ]);
     }
 
+    /**
+     * Update Order Payment Status.
+     *
+     * Update the payment status for an existing order.
+     */
     public function updatePaymentStatus(
         UpdateOrderPaymentStatusRequest $request,
         Order $order,
@@ -82,6 +102,11 @@ class OrderController extends BaseApiController
         ]);
     }
 
+    /**
+     * Delete Order.
+     *
+     * Remove an order from the system.
+     */
     public function destroy(Order $order): JsonResponse
     {
         $this->repository->remove($order);

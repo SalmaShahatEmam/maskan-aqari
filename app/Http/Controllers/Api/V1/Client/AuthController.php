@@ -84,6 +84,13 @@ class AuthController extends Controller
         );
     }
 
+    /**
+     * Client Login by Email.
+     *
+     * Authenticate a user using email and password and return the client profile with token.
+     *
+     * @unauthenticated
+     */
     public function emailLogin(LoginRequest $request): JsonResponse
     {
         $user = $this->authClientService->login($request);
@@ -332,6 +339,13 @@ class AuthController extends Controller
         return $this->authClientService->resetPassword($request);
     }
 
+    /**
+     * Reset Password with OTP.
+     *
+     * Reset a user's password after verifying the OTP sent via email.
+     *
+     * @unauthenticated
+     */
     public function resetPasswordWithOtp(ResetPasswordWithOtpRequest $request): JsonResponse
     {
         $user = $this->authClientService->resetPasswordWithOtp($request);
@@ -373,6 +387,13 @@ class AuthController extends Controller
         );
     }
 
+    /**
+     * Forget Password by Email.
+     *
+     * Send a password reset OTP to the user's registered email address.
+     *
+     * @unauthenticated
+     */
     public function forgetPasswordByEmail(ForgetPasswordEmailRequest $request): JsonResponse
     {
         return $this->respondWithModelData(

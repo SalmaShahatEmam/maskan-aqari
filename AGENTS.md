@@ -344,3 +344,11 @@ NEVER:
 The existing codebase is the source of truth.
 
 When an implementation conflicts with these rules or requires an architectural change, explain the conflict and ask for approval before making that change.
+
+## Admin Dashboard Policy — Always Use Filament
+
+Whenever the user asks to add, edit, or manage anything in the **dashboard** (admin panel), they mean **Filament** (`/admin`, under `app/Filament/Resources/` and `app/Filament/Pages/`), **NOT** API endpoints under `routes/dashboard-v1.php` / `app/Http/Controllers/Api/V1/Dashboard/`.
+
+- Create or update Filament Resources (with `List`, `Create`, and `Edit` pages) and auto-discovered pages under `app/Filament/`.
+- Only add `dashboard-api/v1` API endpoints if the user explicitly asks for Dashboard API endpoints.
+- Keep mobile/app-facing endpoints under `routes/v1.php` (`api/v1/*`) as requested.

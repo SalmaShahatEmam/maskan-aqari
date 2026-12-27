@@ -26,6 +26,11 @@ class OrderController extends Controller
     {
     }
 
+    /**
+     * List Client Orders.
+     *
+     * Return a paginated list of orders belonging to the authenticated user.
+     */
     public function index(Request $request): JsonResponse
     {
         $limit = max(1, min((int) $request->input('limit', 10), 100));
@@ -45,6 +50,11 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Create Order.
+     *
+     * Create a new order for the authenticated user from the requested items.
+     */
     public function store(StoreOrderRequest $request, CreateOrderAction $createOrderAction): JsonResponse
     {
         /** @var User $user */
@@ -62,6 +72,11 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Show Order Details.
+     *
+     * Return details for a single order owned by the authenticated user.
+     */
     public function show(Order $order): JsonResponse
     {
         if ((int) $order->user_id !== (int) auth('api')->id()) {
@@ -75,6 +90,11 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * List Payment Methods.
+     *
+     * Return the available payment methods (Paymob with sub-methods, Cash, and Wallet Balance).
+     */
     public function paymentMethods(): JsonResponse
     {
         return $this->respondWithSuccess(__('Payment methods list'), [
@@ -115,6 +135,11 @@ class OrderController extends Controller
         ]);
     }
 
+    /**
+     * Pay Order.
+     *
+     * Process payment for an order owned by the authenticated user using the selected payment method.
+     */
     public function pay(PayOrderRequest $request, Order $order, PayOrderAction $payOrderAction): JsonResponse
     {
         if ((int) $order->user_id !== (int) auth('api')->id()) {
@@ -140,6 +165,11 @@ class OrderController extends Controller
         return $this->respondWithSuccess(__('Order payment processed successfully'), $this->buildPaymentResponseData($result));
     }
 
+    /**
+     * Pay Order Online (Paymob).
+     *
+     * Generate a Paymob online payment link for an order owned by the authenticated user.
+     */
     public function payOnline(PayOnlineOrderRequest $request, Order $order, PayOrderAction $payOrderAction): JsonResponse
     {
         if ((int) $order->user_id !== (int) auth('api')->id()) {

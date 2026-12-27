@@ -2,9 +2,6 @@
 
 namespace App\Http\Resources\Api\V1\Client;
 
-use App\Enum\UserTypeEnum;
-use App\Http\Resources\Api\V1\Dashboard\CityResource;
-use App\Http\Resources\Api\V1\Dashboard\LocationResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,24 +14,34 @@ class UserClientResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $data = parent::toArray($request);
-
-        return array_merge($data, [
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'email' => $this->email,
+            'mobile' => $this->mobile,
+            'type' => $this->type,
+            'company_id' => $this->company_id,
+            'status' => $this->status,
+            'is_active' => (bool) $this->is_active,
             'is_verified' => !is_null($this->email_verified_at),
-            'city' => new CityResource($this->whenLoaded('city')),
-            'location' => new LocationResource($this->whenLoaded('location')),
+            'access_token' => $this->when(!is_null($this->access_token), $this->access_token),
+            'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(function ($role) {
+                $name = is_string($role->name) ? json_decode($role->name, true) : $role->name;
+
+                return [
+                    'id' => $role->id,
+                    'slug' => $role->slug,
+                    'name' => is_array($name) ? ($name[app()->getLocale()] ?? $name['en'] ?? $role->name) : $role->name,
+                ];
+            })->values()),
             'company' => new CompanyResource($this->whenLoaded('company')),
             'broker' => new BrokerResource($this->whenLoaded('broker')),
             'owner' => new OwnerResource($this->whenLoaded('owner')),
-            'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(fn ($role) => [
-                'id' => $role->id,
-                'slug' => $role->slug,
-                'name' => $role->name,
-            ])),
+            'employee' => new EmployeeResource($this->whenLoaded('employee')),
             'verification_code' => $this->when(
                 $this->OTP != null && config('global.return_otp_in_response'),
                 $this->OTP
             ),
-        ]);
+        ];
     }
 }

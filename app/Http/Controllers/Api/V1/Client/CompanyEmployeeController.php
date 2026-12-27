@@ -22,6 +22,11 @@ class CompanyEmployeeController extends BaseApiController
         $this->relations = ['roles'];
     }
 
+    /**
+     * List Company Employees.
+     *
+     * Return a paginated list of employees belonging to the authenticated company owner.
+     */
     public function index(): mixed
     {
         $owner = request()->user();
@@ -40,6 +45,11 @@ class CompanyEmployeeController extends BaseApiController
         return parent::index();
     }
 
+    /**
+     * Create Company Employee.
+     *
+     * Create and invite a new employee account for the authenticated owner's approved company.
+     */
     public function store(CreateCompanyEmployeeRequest $request): JsonResponse
     {
         $owner = $request->user()->loadMissing('company');
@@ -57,6 +67,11 @@ class CompanyEmployeeController extends BaseApiController
         );
     }
 
+    /**
+     * Resend Employee Invitation.
+     *
+     * Resend the invitation email/notification to a company employee.
+     */
     public function resendInvitation(int $employee): JsonResponse
     {
         $owner = request()->user();

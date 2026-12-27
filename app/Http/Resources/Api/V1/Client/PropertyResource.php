@@ -31,6 +31,8 @@ class PropertyResource extends JsonResource
                 };
             }),
             'created_by' => $this->created_by,
+            'employee_id' => $this->employee_id,
+            'employee' => new EmployeeResource($this->whenLoaded('employee')),
             'title' => $this->title,
             'property_type' => $this->property_type instanceof PropertyTypeEnum
                 ? $this->property_type->value
