@@ -2,6 +2,17 @@
 
 namespace App\Repositories\Contracts;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 interface PropertyContract extends BaseContract
 {
+    /**
+     * @return array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int}
+     */
+    public function getCompanyStats(int $companyId): array;
+
+    /**
+     * @param  array<int, string>  $relations
+     */
+    public function getCompanyProperties(int $companyId, array $relations = [], int $limit = 10): LengthAwarePaginator;
 }

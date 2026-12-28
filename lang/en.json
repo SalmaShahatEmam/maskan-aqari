@@ -10,6 +10,9 @@
     "Reset token expired": "Reset session has expired. Please request a new verification code.",
     "Reset Token": "Reset Token",
     "OTP Purpose": "OTP Purpose",
+    "Availability Type": "Availability Type",
+    "Available From": "Available From",
+    "Available To": "Available To",
     "Failed Operation": "Failed Operation",
     "Code Not Matched": "Code Not Matched",
     "Code Expired": "Code Expired"

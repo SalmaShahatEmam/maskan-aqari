@@ -372,6 +372,7 @@ class PropertyResource extends Resource
         return [
             AvailabilityTypeEnum::AVAILABLE_NOW->value => $isAr ? 'متاح الآن' : 'Available Now',
             AvailabilityTypeEnum::AVAILABLE_LATER->value => $isAr ? 'متاح لاحقاً' : 'Available Later',
+            AvailabilityTypeEnum::UNAVAILABLE->value => $isAr ? 'غير متاح حالياً' : 'Unavailable',
         ];
     }
 

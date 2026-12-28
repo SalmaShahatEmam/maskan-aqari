@@ -40,6 +40,7 @@ Route::middleware(['auth:api'])->group(function () {
     Route::post('company/register', [AuthController::class, 'companyCreateAccount']);
     Route::post('owner/register', [AuthController::class, 'ownerCreateAccount']);
 
+    Route::get('company/home', [PropertyController::class, 'companyHome']);
     Route::get('company/properties', [PropertyController::class, 'companyIndex']);
 
     Route::prefix('company/commission-plans')->controller(CompanyCommissionPlanController::class)->group(function () {
@@ -62,6 +63,7 @@ Route::middleware(['auth:api'])->group(function () {
 
     Route::post('properties', [PropertyController::class, 'store']);
     Route::match(['put', 'patch'], 'properties/{property}', [PropertyController::class, 'update']);
+    Route::patch('properties/{property}/availability', [PropertyController::class, 'updateAvailability']);
     Route::delete('properties/{property}', [PropertyController::class, 'destroy']);
 
     Route::get('items', [ItemController::class, 'index']);

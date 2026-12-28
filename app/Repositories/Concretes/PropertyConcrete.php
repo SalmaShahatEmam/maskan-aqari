@@ -2,13 +2,57 @@
 
 namespace App\Repositories\Concretes;
 
+use App\Enum\AvailabilityTypeEnum;
+use App\Models\Company;
 use App\Models\Property;
 use App\Repositories\Contracts\PropertyContract;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class PropertyConcrete extends BaseConcrete implements PropertyContract
 {
     public function __construct(Property $model)
     {
         parent::__construct($model);
+    }
+
+    public function getCompanyStats(int $companyId): array
+    {
+        $row = $this->model->newQuery()
+            ->where('publisher_type', Company::class)
+            ->where('publisher_id', $companyId)
+            ->selectRaw('COUNT(*) as total_properties')
+            ->selectRaw(
+                'SUM(CASE WHEN is_active = 1 AND availability_type = ? THEN 1 ELSE 0 END) as available_properties',
+                [AvailabilityTypeEnum::AVAILABLE_NOW->value]
+            )
+            ->selectRaw(
+                'SUM(CASE WHEN is_active = 1 AND availability_type = ? THEN 1 ELSE 0 END) as scheduled_properties',
+                [AvailabilityTypeEnum::AVAILABLE_LATER->value]
+            )
+            ->first();
+
+        $total = (int) ($row->total_properties ?? 0);
+        $available = (int) ($row->available_properties ?? 0);
+        $scheduled = (int) ($row->scheduled_properties ?? 0);
+
+        return [
+            'total_properties' => $total,
+            'available_properties' => $available,
+            'unavailable_properties' => max($total - $available, 0),
+            'scheduled_properties' => $scheduled,
+        ];
+    }
+
+    public function getCompanyProperties(int $companyId, array $relations = [], int $limit = 10): LengthAwarePaginator
+    {
+        $perPage = max(1, min($limit, 100));
+
+        return $this->model->newQuery()
+            ->with($relations)
+            ->where('publisher_type', Company::class)
+            ->where('publisher_id', $companyId)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 }

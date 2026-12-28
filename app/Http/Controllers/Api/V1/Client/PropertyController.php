@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1\Client;
 
 use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Requests\Api\V1\Client\PropertyRequest;
+use App\Http\Requests\Api\V1\Client\UpdatePropertyAvailabilityRequest;
+use App\Http\Resources\Api\V1\Client\CompanyResource;
 use App\Http\Resources\Api\V1\Client\PropertyResource;
 use App\Models\Company;
 use App\Models\Property;
@@ -19,6 +21,31 @@ class PropertyController extends BaseApiController
     ) {
         parent::__construct($repository, PropertyResource::class, 'properties');
         $this->relations = ['city', 'location', 'amenities', 'publisher', 'employee'];
+    }
+
+    /**
+     * Company Home.
+     *
+     * Return company details, property statistics, and all company properties ordered from newest to oldest.
+     * Accessible by company owner and company employees.
+     */
+    public function companyHome(): JsonResponse
+    {
+        $result = $this->propertyService->companyHome(
+            user: request()->user(),
+            relations: $this->relations,
+            limit: (int) request('limit', 10)
+        );
+
+        return $this->respondWithArray([
+            'status' => 200,
+            'message' => __('Success'),
+            'data' => [
+                'company' => new CompanyResource($result['company']),
+                'stats' => $result['stats'],
+                'properties' => PropertyResource::collection($result['properties'])->response()->getData(true),
+            ],
+        ]);
     }
 
     public function companyIndex(): mixed
@@ -50,6 +77,22 @@ class PropertyController extends BaseApiController
     public function update(PropertyRequest $request, Property $property): JsonResponse
     {
         $property = $this->propertyService->update($request->user(), $property, $request);
+
+        return $this->respondWithModel($property);
+    }
+
+    /**
+     * Update Property Availability.
+     *
+     * Change a property's availability state: `available_now`, `available_later` (from/to dates), or `unavailable`.
+     */
+    public function updateAvailability(UpdatePropertyAvailabilityRequest $request, Property $property): JsonResponse
+    {
+        $property = $this->propertyService->updateAvailability(
+            $request->user(),
+            $property,
+            $request->validated()
+        );
 
         return $this->respondWithModel($property);
     }

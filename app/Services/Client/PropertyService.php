@@ -2,6 +2,7 @@
 
 namespace App\Services\Client;
 
+use App\Enum\AvailabilityTypeEnum;
 use App\Enum\PropertyStatusEnum;
 use App\Enum\UserTypeEnum;
 use App\Http\Requests\Api\V1\Client\PropertyRequest;
@@ -10,6 +11,7 @@ use App\Models\Property;
 use App\Models\Role;
 use App\Models\User;
 use App\Repositories\Contracts\PropertyContract;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -117,6 +119,41 @@ class PropertyService
         }
 
         $property->delete();
+    }
+
+    /**
+     * @param  array<int, string>  $relations
+     * @return array{company: Company, stats: array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int}, properties: LengthAwarePaginator}
+     */
+    public function companyHome(User $user, array $relations = [], int $limit = 10): array
+    {
+        $company = $this->resolveCompany($user)->loadMissing(['city', 'location']);
+
+        return [
+            'company' => $company,
+            'stats' => $this->repository->getCompanyStats($company->id),
+            'properties' => $this->repository->getCompanyProperties($company->id, $relations, $limit),
+        ];
+    }
+
+    public function updateAvailability(User $user, Property $property, array $validated): Property
+    {
+        $publisher = $this->resolvePublisher($user);
+
+        if (!$this->ownsProperty($publisher, $property)) {
+            throw new AccessDeniedHttpException(__('Forbidden'));
+        }
+
+        $availabilityType = $validated['availability_type'];
+        $isScheduled = $availabilityType === AvailabilityTypeEnum::AVAILABLE_LATER->value;
+
+        $property->update([
+            'availability_type' => $availabilityType,
+            'available_from' => $isScheduled ? ($validated['available_from'] ?? null) : null,
+            'available_to' => $isScheduled ? ($validated['available_to'] ?? null) : null,
+        ]);
+
+        return $property->fresh();
     }
 
     public function resolvePublisher(?User $user): ?Model
