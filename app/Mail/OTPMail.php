@@ -32,9 +32,9 @@ class OTPMail extends Mailable implements ShouldQueue
         return new Envelope(
             from: new Address(
                 config('mail.from.address'),
-                'RETAL ALTATWEER'
+                config('mail.from.name', 'MASKAN')
             ),
-            subject: 'رمز التحقق | RETAL ALTATWEER',
+            subject: 'رمز التحقق | MASKAN',
         );
     }
 

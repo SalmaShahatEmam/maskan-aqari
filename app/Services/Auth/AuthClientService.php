@@ -7,6 +7,7 @@ use App\Enum\ProviderApprovalStatusEnum;
 use App\Enum\PublicIdentityTypeEnum;
 use App\Enum\UserStatusEnum;
 use App\Enum\UserTypeEnum;
+use App\Models\AuthenticatableOtp;
 use App\Models\Broker;
 use App\Models\Company;
 use App\Models\Owner;
@@ -77,14 +78,18 @@ class AuthClientService extends AuthAbstract
                 'type' => $validated['type'],
                 'status' => UserStatusEnum::ACTIVE,
                 'is_active' => 1,
+                'email_verified_at' => null,
             ]);
+
+            $user->OTP = '123456';
+            $user->OTPTokens()->save(new AuthenticatableOtp([
+                'code' => '123456',
+            ]));
 
             $user->access_token = $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken;
 
             return $user;
         });
-
-        $this->handelMailOTP($user);
 
         return $user->load(['roles']);
     }

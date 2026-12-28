@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="x-apple-disable-message-reformatting" />
     <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
-    <title>رمز التحقق الأمني | Retal Altatweer</title>
+    <title>رمز التحقق | MASKAN</title>
     <link
         href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap"
         rel="stylesheet" type="text/css" />
@@ -74,7 +74,7 @@
     <!-- Hidden Preheader with Anti-clipping Spacers -->
     <div
         style="display: none; max-height: 0px; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; opacity: 0;">
-        رمز التحقق الأمني الخاص بك في منصة رتال التطوير (Retal Altatweer): {{ $code }}
+        رمز التحقق الخاص بك في منصة مسكن (MASKAN): {{ $code }}
         &#847; &zwnj; &nbsp; &#8199; &shy; &#847; &zwnj; &nbsp; &#8199; &shy; &#847; &zwnj; &nbsp; &#8199; &shy; &#847;
         &zwnj; &nbsp; &#8199; &shy;
     </div>
@@ -108,26 +108,17 @@
                     <tr>
                         <td class="header-padding" align="center"
                             style="padding: 30px 30px 26px 30px; background-color: #0F172A; background-image: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);">
-                            <!-- White Badge Wrapper so transparent blue logo stands out sharply -->
-                            <table role="presentation" cellspacing="0" cellpadding="0" border="0"
-                                style="margin: 0 auto 14px auto;">
-                                <tr>
-                                    <td align="center"
-                                        style="background-color: #FFFFFF; border-radius: 14px; padding: 12px 22px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);">
-                                        <img src="{{ asset('transparent_logo.png') }}" alt="Retal Altatweer | رتال التطوير"
-                                            width="150"
-                                            style="display: block; width: 150px; max-width: 100%; height: auto; margin: 0 auto; border: 0;" />
-                                    </td>
-                                </tr>
-                            </table>
+                                <span style="font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: 2px; font-family: 'Inter', Tahoma, Arial, sans-serif;">
+                                    MASKAN
+                                </span>
 
                             <p
-                                style="margin: 0 0 4px 0; font-size: 15px; line-height: 22px; font-weight: 700; color: #FFFFFF;">
-                                المنصة الذكية لأسعار المواد الإنشائية
+                                style="margin: 8px 0 4px 0; font-size: 15px; line-height: 22px; font-weight: 700; color: #FFFFFF;">
+                                منصة مسكن العقارية
                             </p>
                             <p
                                 style="margin: 0; font-size: 11px; line-height: 16px; color: #93C5FD; letter-spacing: 0.4px; font-family: 'Inter', Tahoma, Arial, sans-serif;">
-                                Material Price Intelligence Platform
+                                MASKAN Real Estate Platform
                             </p>
                         </td>
                     </tr>
@@ -164,8 +155,8 @@
                                 مرحبًا،
                             </p>
                             <p style="margin: 0 0 26px 0; font-size: 14px; line-height: 26px; color: #475569;">
-                                تَلقّينا طلبًا للتحقق من هويتك أو إعادة تعيين كلمة المرور الخاصة بحسابك في <strong
-                                    style="color: #0F172A;">منصة رتال التطوير</strong>. يُرجى إدخال رمز التحقق التالي في
+                                تَلقّينا طلبًا للتحقق من بريدك الإلكتروني أو إعادة تعيين كلمة المرور الخاصة بحسابك في <strong
+                                    style="color: #0F172A;">منصة مسكن (MASKAN)</strong>. يُرجى إدخال رمز التحقق التالي في
                                 شاشة التأكيد لإتمام العملية:
                             </p>
 
@@ -203,7 +194,7 @@
 
                             <!-- Security Notes -->
                             <p style="margin: 22px 0 0 0; font-size: 13px; line-height: 22px; color: #475569;">
-                                🔒 <strong>تنبيه أمني:</strong> حرصًا على أمان حسابك وسرية بيانات التسعير والمشاريع، لا
+                                🔒 <strong>تنبيه أمني:</strong> حرصًا على أمان حسابك، لا
                                 تشارك هذا الرمز نهائيًا مع أي شخص.
                             </p>
                             <p style="margin: 6px 0 0 0; font-size: 12px; line-height: 20px; color: #64748B;">
@@ -221,9 +212,8 @@
                                     Hello,
                                 </p>
                                 <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 20px; color: #475569;">
-                                    Please enter the verification code above to verify your identity or reset your
-                                    password on the <strong>Retal Altatweer — Material Price Intelligence
-                                        Platform</strong>.
+                                    Please enter the verification code above to verify your email or reset your
+                                    password on <strong>MASKAN Real Estate Platform</strong>.
                                 </p>
                                 <p style="margin: 0; font-size: 12px; line-height: 18px; color: #64748B;">
                                     This code expires in <strong>3 minutes</strong>. For your security, never share this
@@ -240,15 +230,15 @@
                             style="padding: 22px 25px; background-color: #F8FAFC; border-top: 1px solid #E2E8F0;">
                             <p
                                 style="margin: 0 0 4px 0; font-size: 13px; line-height: 20px; font-weight: 700; color: #0F172A;">
-                                رتال التطوير | Retal Altatweer
+                                مسكن | MASKAN
                             </p>
                             <p
                                 style="margin: 0 0 6px 0; font-size: 11px; line-height: 18px; color: #0284C7; font-weight: 600;">
-                                المنصة الذكية لأسعار المواد الإنشائية • Material Price Intelligence Platform
+                                منصة مسكن العقارية • MASKAN Real Estate Platform
                             </p>
                             <p
                                 style="margin: 0; font-size: 11px; line-height: 18px; color: #64748B; font-family: 'Inter', Tahoma, Arial, sans-serif;">
-                                © {{ date('Y') }} Retal Altatweer. All rights reserved.
+                                © {{ date('Y') }} MASKAN. All rights reserved.
                             </p>
                             <p style="margin: 4px 0 0 0; font-size: 10px; line-height: 16px; color: #94A3B8;">
                                 هذه الرسالة صادرة آلياً من النظام ولا تتطلب الرد عليها.
@@ -261,7 +251,7 @@
                 <!-- Bottom System Tag -->
                 <p
                     style="margin: 16px 0 0 0; font-size: 11px; line-height: 16px; color: #94A3B8; text-align: center; font-family: 'Inter', Tahoma, Arial, sans-serif;">
-                    Retal Altatweer • Security &amp; Notification Service
+                    MASKAN • Security &amp; Notification Service
                 </p>
 
                 <!--[if (gte mso 9)|(IE)]>
