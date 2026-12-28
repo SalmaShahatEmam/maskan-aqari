@@ -24,6 +24,7 @@ class UserClientResource extends JsonResource
             'status' => $this->status,
             'is_active' => (bool) $this->is_active,
             'is_verified' => !is_null($this->email_verified_at),
+            'is_completed' => $this->isProfileCompleted(),
             'access_token' => $this->when(!is_null($this->access_token), $this->access_token),
             'roles' => $this->whenLoaded('roles', fn () => $this->roles->map(function ($role) {
                 $name = is_string($role->name) ? json_decode($role->name, true) : $role->name;

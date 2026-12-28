@@ -210,6 +210,23 @@ class User extends Authenticatable implements HasMedia, FilamentUser, HasAvatar
     {
         return $this->hasOne(Employee::class, 'user_id', 'id');
     }
+
+    public function isProfileCompleted(): bool
+    {
+        return match ($this->type) {
+            UserTypeEnum::COMPANY_OWNER => !is_null($this->company_id)
+                || ($this->relationLoaded('ownedCompany') ? !is_null($this->ownedCompany) : $this->ownedCompany()->exists()),
+            UserTypeEnum::COMPANY_EMPLOYEE => !is_null($this->company_id)
+                && ($this->relationLoaded('employee') ? !is_null($this->employee) : $this->employee()->exists()),
+            UserTypeEnum::BROKER => $this->relationLoaded('broker')
+                ? !is_null($this->broker)
+                : $this->broker()->exists(),
+            UserTypeEnum::OWNER => $this->relationLoaded('owner')
+                ? !is_null($this->owner)
+                : $this->owner()->exists(),
+            default => true,
+        };
+    }
     public function transactions()
     {
         return $this->morphMany(Transaction::class, 'transactionable');
