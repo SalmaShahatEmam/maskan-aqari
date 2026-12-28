@@ -7,7 +7,7 @@ use Illuminate\Validation\Rules\Password;
 
 /**
  * @bodyParam email string required The E-Mail Address of the user. Example: user@example.com
- * @bodyParam code string required The 6-digit OTP sent to the user email. Example: 123456
+ * @bodyParam reset_token string required The single-use reset token returned by verify-otp. Example: 64-character-random-token
  * @bodyParam password string required The new password (more than 8 characters, with letters, numbers, and symbols). Example: NewPass@123
  * @bodyParam password_confirmation string required The new password confirmation. Example: NewPass@123
  */
@@ -21,8 +21,8 @@ class ResetPasswordWithOtpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'exists:users,email,deleted_at,NULL'],
-            'code' => ['required', 'string', 'digits:6'],
+            'email' => ['required', 'email'],
+            'reset_token' => ['required', 'string'],
             'password' => [
                 'required',
                 'string',
@@ -36,7 +36,7 @@ class ResetPasswordWithOtpRequest extends FormRequest
     {
         return [
             'email' => __('E-Mail'),
-            'code' => __('OTP Code'),
+            'reset_token' => __('Reset Token'),
             'password' => __('Password'),
             'password_confirmation' => __('Password Confirmation'),
         ];

@@ -340,9 +340,9 @@ class AuthController extends Controller
     }
 
     /**
-     * Reset Password with OTP.
+     * Reset Password with Reset Token.
      *
-     * Reset a user's password after verifying the OTP sent via email.
+     * Reset a user's password using the single-use `reset_token` issued by `verify-otp` for password reset.
      *
      * @unauthenticated
      */

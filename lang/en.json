@@ -6,6 +6,10 @@
     "If the email exists, a verification code has been sent": "If the email exists, a verification code has been sent",
     "OTP Verified Successfully": "OTP Verified Successfully",
     "Password Reset Successfully": "Password Reset Successfully",
+    "Invalid or expired reset token": "Invalid or expired reset token",
+    "Reset token expired": "Reset session has expired. Please request a new verification code.",
+    "Reset Token": "Reset Token",
+    "OTP Purpose": "OTP Purpose",
     "Failed Operation": "Failed Operation",
     "Code Not Matched": "Code Not Matched",
     "Code Expired": "Code Expired"

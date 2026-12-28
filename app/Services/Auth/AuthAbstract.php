@@ -16,15 +16,19 @@ use App\Traits\ApiResponseTrait;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 use phpDocumentor\Reflection\Types\True_;
 
 abstract class AuthAbstract
 {
     use ApiResponseTrait;
+
+    public const PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES = 15;
 
     protected bool $loginRequireSendOTP;
 
@@ -124,8 +128,13 @@ abstract class AuthAbstract
             );
         }
 
-        $user->loadMissing('latestOTPToken');
-        $otp = $user->latestOTPToken;
+        $otp = $user->OTPTokens()
+            ->when(
+                $request->filled('purpose'),
+                fn ($query) => $query->where('purpose', $request->input('purpose'))
+            )
+            ->latest('id')
+            ->first();
 
         if (is_null($otp)) {
             return $this->setStatusCode(422)->respondWithError(
@@ -149,7 +158,31 @@ abstract class AuthAbstract
         }
 
         if ($otp->purpose === AuthenticatableOtp::PURPOSE_PASSWORD_RESET) {
-            return $this->respondWithSuccess(__('OTP Verified Successfully'));
+            $resetToken = DB::transaction(function () use ($user, $otp): string {
+                $otp->update([
+                    'active' => false,
+                ]);
+
+                $token = Str::random(64);
+
+                DB::table('password_reset_tokens')->updateOrInsert(
+                    ['email' => strtolower($user->email)],
+                    [
+                        'token' => Hash::make($token),
+                        'created_at' => now(),
+                    ]
+                );
+
+                return $token;
+            });
+
+            return $this->respondWithSuccess(
+                __('OTP Verified Successfully'),
+                [
+                    'reset_token' => $resetToken,
+                    'expires_in_minutes' => self::PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES,
+                ]
+            );
         }
 
         $otp->update([

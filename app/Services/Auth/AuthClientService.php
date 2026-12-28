@@ -14,11 +14,13 @@ use App\Models\Owner;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\AdminNotification;
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
@@ -111,34 +113,58 @@ class AuthClientService extends AuthAbstract
     public function resetPasswordWithOtp(FormRequest $request): void
     {
         $validated = $request->validated();
+        $email = strtolower($validated['email']);
 
-        $user = User::where('email', $validated['email'])->firstOrFail();
+        $user = User::where('email', $validated['email'])->first();
 
-        $otp = $user->OTPTokens()
-            ->where('purpose', AuthenticatableOtp::PURPOSE_PASSWORD_RESET)
-            ->latest()
+        if (! $user) {
+            throw ValidationException::withMessages([
+                'reset_token' => [__('Invalid or expired reset token')],
+            ]);
+        }
+
+        $record = DB::table('password_reset_tokens')
+            ->where('email', $email)
             ->first();
 
-        if (is_null($otp)) {
+        if (! $record || ! Hash::check($validated['reset_token'], $record->token)) {
             throw ValidationException::withMessages([
-                'code' => [__('Failed Operation')],
+                'reset_token' => [__('Invalid or expired reset token')],
             ]);
         }
 
-        if ($validated['code'] != $otp->code) {
+        if (Carbon::parse($record->created_at)->addMinutes(self::PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES)->isPast()) {
+            DB::table('password_reset_tokens')
+                ->where('email', $email)
+                ->delete();
+
             throw ValidationException::withMessages([
-                'code' => [__('Code Not Matched')],
+                'reset_token' => [__('Reset token expired')],
             ]);
         }
 
-        if (! $otp->isValid()) {
-            throw ValidationException::withMessages([
-                'code' => [__('Code Expired')],
-            ]);
-        }
+        DB::transaction(function () use ($user, $email, $validated) {
+            $lockedRecord = DB::table('password_reset_tokens')
+                ->where('email', $email)
+                ->lockForUpdate()
+                ->first();
 
-        DB::transaction(function () use ($user, $otp, $validated) {
-            $otp->update(['active' => false]);
+            if (! $lockedRecord || ! Hash::check($validated['reset_token'], $lockedRecord->token)) {
+                throw ValidationException::withMessages([
+                    'reset_token' => [__('Invalid or expired reset token')],
+                ]);
+            }
+
+            if (Carbon::parse($lockedRecord->created_at)->addMinutes(self::PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES)->isPast()) {
+                throw ValidationException::withMessages([
+                    'reset_token' => [__('Reset token expired')],
+                ]);
+            }
+
+            DB::table('password_reset_tokens')
+                ->where('email', $email)
+                ->delete();
+
             $user->tokens()->delete();
             $user->update([
                 'password' => $validated['password'],
