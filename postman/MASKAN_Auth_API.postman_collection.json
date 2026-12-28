@@ -1,0 +1,446 @@
+{
+  "info": {
+    "name": "MASKAN Auth API (v1)",
+    "description": "MASKAN Authentication endpoints for Flutter integration using Sanctum Bearer Token.\n\nNo real tokens or production credentials are stored in this collection. Set `base_url` and `access_token` in your Postman Environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://194.163.39.18",
+      "type": "string"
+    },
+    {
+      "key": "locale",
+      "value": "ar",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass@1234\",\n  \"password_confirmation\": \"Pass@1234\",\n  \"type\": \"individual\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/register",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "auth", "register"]
+        },
+        "description": "Public endpoint (no Bearer token required).\n\nKey is `type` (not `role`). Allowed values:\n- `individual`\n- `owner`\n- `broker`\n- `company_owner`\n- `company_employee`\n\nPassword rule: min 9 characters, must include letters, numbers, and symbols. `password_confirmation` is required.\n`device_name` is NOT used.\nNew accounts start with `is_verified: false` (`email_verified_at: null`). Current staging OTP code is fixed `123456` until SMTP domain is configured."
+      },
+      "response": [
+        {
+          "name": "200 OK - Registered",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "en" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass@1234\",\n  \"password_confirmation\": \"Pass@1234\",\n  \"type\": \"individual\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"individual\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": false,\n    \"access_token\": \"1|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "422 Unprocessable Entity - Validation Error",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 422,\n  \"message\": \"The email has already been taken. (and 1 more error)\",\n  \"data\": {},\n  \"errors\": {\n    \"email\": [\n      \"The email has already been taken.\"\n    ],\n    \"password\": [\n      \"The password field confirmation does not match.\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "2. Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass@1234\",\n  \"remember\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "auth", "login"]
+        },
+        "description": "Public endpoint (no Bearer token required).\n\n- `remember` is optional boolean (default false).\n- `device_name` is NOT used.\n- Rate limit: 5 failed attempts per email+IP before lockout validation error."
+      },
+      "response": [
+        {
+          "name": "200 OK - Logged In",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"individual\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": true,\n    \"access_token\": \"2|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "422 Unprocessable Entity - Wrong Credentials",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 422,\n  \"message\": \"Wrong Credentials\",\n  \"data\": {},\n  \"errors\": {\n    \"email\": [\n      \"Wrong Credentials\"\n    ]\n  }\n}"
+        },
+        {
+          "name": "422 Unprocessable Entity - Rate Limited (5 Attempts)",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 422,\n  \"message\": \"Too many login attempts. Please try again in 60 seconds.\",\n  \"data\": {},\n  \"errors\": {\n    \"email\": [\n      \"Too many login attempts. Please try again in 60 seconds.\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. Verify Email OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}", "description": "Optional on /api/v1/auth/verify-otp; REQUIRED on /client-api/v1/auth/verify-otp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"code\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/verify-otp",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "auth", "verify-otp"]
+        },
+        "description": "Verifies the 6-digit OTP code (expiration: 3 minutes). Marks `email_verified_at = now()` (`is_verified: true`) and returns `data.user` + `data.access_token`."
+      },
+      "response": [
+        {
+          "name": "200 OK - OTP Verified",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"otp-sucess\",\n  \"data\": {\n    \"user\": {\n      \"access_token\": \"3|example_sanctum_token_placeholder\",\n      \"user\": {\n        \"id\": 10,\n        \"name\": \"\",\n        \"email\": \"user@example.com\",\n        \"mobile\": \"\",\n        \"image\": \"http://194.163.39.18/assets/avatar.png\",\n        \"is_verified\": true,\n        \"roles\": \"\",\n        \"roles_ids\": [],\n        \"role_id\": null,\n        \"permissions\": [],\n        \"permissions_grouped\": []\n      },\n      \"role\": [],\n      \"status\": \"ACTIVE\"\n    }\n  },\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "422 Unprocessable Entity - Code Not Matched",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 422,\n  \"message\": \"Code Not Matched\",\n  \"data\": {},\n  \"errors\": {\n    \"code\": [\n      \"Code Not Matched\"\n    ]\n  }\n}"
+        },
+        {
+          "name": "422 Unprocessable Entity - Code Expired",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 422,\n  \"message\": \"Code Expired\",\n  \"data\": {},\n  \"errors\": {\n    \"code\": [\n      \"Code Expired\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Resend OTP (Requires Bearer Token)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{access_token}}", "type": "string" }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/resend-otp",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "auth", "resend-otp"]
+        },
+        "description": "REQUIRES `Authorization: Bearer {{access_token}}`.\nNo body required. No server-side resend cooldown is currently enforced (only global API throttle: 120 req/min)."
+      },
+      "response": [
+        {
+          "name": "200 OK - OTP Resent",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"verification_code\": \"123456\"\n  },\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "401 Unauthorized - Missing or Invalid Token",
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 401,\n  \"message\": \"Unauthenticated.\",\n  \"data\": {},\n  \"errors\": {\n    \"message\": [\n      \"Unauthenticated.\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. Forgot Password (No Token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/forget-password",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "auth", "forget-password"]
+        },
+        "description": "Public endpoint (no Bearer token required).\nSets `email_verified_at = null`, sends a 6-digit OTP via `OTPMail`, and returns the user with a temporary `access_token`."
+      },
+      "response": [
+        {
+          "name": "200 OK - Reset OTP Sent",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"individual\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": false,\n    \"access_token\": \"4|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "422 Unprocessable Entity - Email Not Found",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 422,\n  \"message\": \"The selected email is invalid.\",\n  \"data\": {},\n  \"errors\": {\n    \"email\": [\n      \"The selected email is invalid.\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "6. Verify Reset OTP (No Token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"code\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/verify-otp",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "auth", "verify-otp"]
+        },
+        "description": "Same endpoint as Verify Email OTP (`POST /api/v1/auth/verify-otp`). No Bearer token required on `/api/v1`."
+      },
+      "response": [
+        {
+          "name": "200 OK - Reset OTP Verified",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"otp-sucess\",\n  \"data\": {\n    \"user\": {\n      \"access_token\": \"5|example_sanctum_token_placeholder\",\n      \"user\": {\n        \"id\": 10,\n        \"name\": \"\",\n        \"email\": \"user@example.com\",\n        \"mobile\": \"\",\n        \"image\": \"http://194.163.39.18/assets/avatar.png\",\n        \"is_verified\": true,\n        \"roles\": \"\",\n        \"roles_ids\": [],\n        \"role_id\": null,\n        \"permissions\": [],\n        \"permissions_grouped\": []\n      },\n      \"role\": [],\n      \"status\": \"ACTIVE\"\n    }\n  },\n  \"errors\": {}\n}"
+        }
+      ]
+    },
+    {
+      "name": "7. Reset Password with OTP (No Token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"code\": \"123456\",\n  \"password\": \"NewPass@123\",\n  \"password_confirmation\": \"NewPass@123\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/reset-password",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "auth", "reset-password"]
+        },
+        "description": "Public endpoint (no Bearer token required).\nRequires `code` (6 digits), `password` (min 9 chars, letters + numbers + symbols), and `password_confirmation`.\nDeactivates the OTP, revokes old tokens, updates password, and returns a fresh `access_token`."
+      },
+      "response": [
+        {
+          "name": "200 OK - Password Reset",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"individual\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": true,\n    \"access_token\": \"6|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "422 Unprocessable Entity - Invalid or Expired Code",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 422,\n  \"message\": \"Code Not Matched\",\n  \"data\": {},\n  \"errors\": {\n    \"code\": [\n      \"Code Not Matched\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "8. Get Current User (/me -> profile) (Requires Bearer Token)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{access_token}}", "type": "string" }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/client-api/v1/auth/profile",
+          "host": ["{{base_url}}"],
+          "path": ["client-api", "v1", "auth", "profile"]
+        },
+        "description": "REQUIRES `Authorization: Bearer {{access_token}}`.\nNote: Current backend route is `GET /client-api/v1/auth/profile` (not `/api/v1/auth/me`)."
+      },
+      "response": [
+        {
+          "name": "200 OK - Current User Profile",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"user\": {\n      \"id\": 10,\n      \"name\": \"\",\n      \"email\": \"user@example.com\",\n      \"mobile\": \"\",\n      \"image\": \"http://194.163.39.18/assets/avatar.png\",\n      \"is_verified\": true,\n      \"roles\": \"\",\n      \"roles_ids\": [],\n      \"role_id\": null,\n      \"permissions\": [],\n      \"permissions_grouped\": []\n    }\n  },\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 401,\n  \"message\": \"Unauthenticated.\",\n  \"data\": {},\n  \"errors\": {\n    \"message\": [\n      \"Unauthenticated.\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "9. Logout (Requires Bearer Token)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{access_token}}", "type": "string" }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/client-api/v1/auth/logout",
+          "host": ["{{base_url}}"],
+          "path": ["client-api", "v1", "auth", "logout"]
+        },
+        "description": "REQUIRES `Authorization: Bearer {{access_token}}`.\nRevokes the current Sanctum access token."
+      },
+      "response": [
+        {
+          "name": "200 OK - Logged Out",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"Logged out Successfully\",\n  \"data\": {},\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 401,\n  \"message\": \"Unauthenticated.\",\n  \"data\": {},\n  \"errors\": {\n    \"message\": [\n      \"Unauthenticated.\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "10. Delete Account (Requires Bearer Token)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{access_token}}", "type": "string" }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Accept-Language", "value": "{{locale}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/client-api/v1/auth/delete-account",
+          "host": ["{{base_url}}"],
+          "path": ["client-api", "v1", "auth", "delete-account"]
+        },
+        "description": "REQUIRES `Authorization: Bearer {{access_token}}`.\nSingle-step soft delete (revokes all tokens and soft-deletes the user). No OTP step is required for account deletion."
+      },
+      "response": [
+        {
+          "name": "200 OK - Account Deleted",
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 200,\n  \"message\": \"Deleted Successfully\",\n  \"data\": {},\n  \"errors\": {}\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"status\": 401,\n  \"message\": \"Unauthenticated.\",\n  \"data\": {},\n  \"errors\": {\n    \"message\": [\n      \"Unauthenticated.\"\n    ]\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

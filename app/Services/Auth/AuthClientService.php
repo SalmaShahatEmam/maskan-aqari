@@ -94,13 +94,12 @@ class AuthClientService extends AuthAbstract
         return $user->load(['roles']);
     }
 
-    public function forgetPasswordByEmail(FormRequest $request, $abilities = null): User
+    public function forgetPasswordByEmail(FormRequest $request): User
     {
         $validated = $request->validated();
 
         $user = User::where('email', $validated['email'])->firstOrFail();
         $user->update(['email_verified_at' => null]);
-        $user->access_token = $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken;
 
         return $this->handelMailOTP($user);
     }
