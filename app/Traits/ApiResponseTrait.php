@@ -78,10 +78,10 @@ trait ApiResponseTrait
         return $this->setStatusCode($statusCode)->respond($collection, $headers);
     }
 
-    protected function respondWithModelData($model, int $statusCode = null, array $headers = []): mixed
+    protected function respondWithModelData($model, int $statusCode = null, array $headers = [], ?string $message = null): mixed
     {
         $statusCode = $statusCode ?? 200;
-        return $this->setStatusCode($statusCode)->respond($model, $headers);
+        return $this->setStatusCode($statusCode)->respond($model, $headers, $message);
     }
 
     protected function respondWithError($message, $errors = []): JsonResponse
@@ -183,11 +183,11 @@ trait ApiResponseTrait
     }
 
 
-    protected function respond($resources, array $headers = []): mixed
+    protected function respond($resources, array $headers = [], ?string $message = null): mixed
     {
         $response = [
             'status' => $this->getStatusCode() ?? 200,
-            'message' => !empty($data['message']) ? $data['message'] : __('Success'),
+            'message' => !empty($message) ? $message : __('Success'),
             'data' => $resources
                 ->additional(['status' => $this->getStatusCode()]),
             'errors' => !empty($data['errors']) ? $data['errors'] : new \stdClass(),

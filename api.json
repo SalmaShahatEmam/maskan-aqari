@@ -293,6 +293,49 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 403
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {}
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -369,7 +412,8 @@
                                             "type": "string"
                                         },
                                         "data": {
-                                            "$ref": "#/components/schemas/UserClientResource"
+                                            "type": "object",
+                                            "additionalProperties": {}
                                         },
                                         "errors": {
                                             "type": "object",
@@ -457,6 +501,25 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -470,8 +533,8 @@
         "/api/v1/auth/reset-password": {
             "post": {
                 "operationId": "auth.resetPasswordWithOtp",
-                "description": "Reset a user's password after verifying the OTP sent via email.",
-                "summary": "Reset Password with OTP",
+                "description": "Reset a user's password using the single-use `reset_token` issued by `verify-otp` for password reset.",
+                "summary": "Reset Password with Reset Token",
                 "tags": [
                     "API v1 / Auth"
                 ],
@@ -536,7 +599,8 @@
                                             "type": "string"
                                         },
                                         "data": {
-                                            "$ref": "#/components/schemas/UserClientResource"
+                                            "type": "object",
+                                            "additionalProperties": {}
                                         },
                                         "errors": {
                                             "type": "object",
@@ -548,6 +612,25 @@
                                         "message",
                                         "data",
                                         "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -1993,6 +2076,9 @@
                                                         "active": {
                                                             "type": "string"
                                                         },
+                                                        "pending": {
+                                                            "type": "string"
+                                                        },
                                                         "inactive": {
                                                             "type": "string"
                                                         }
@@ -2000,6 +2086,7 @@
                                                     "required": [
                                                         "total",
                                                         "active",
+                                                        "pending",
                                                         "inactive"
                                                     ]
                                                 },
@@ -2808,7 +2895,7 @@
         },
         "/api/v1/items": {
             "get": {
-                "operationId": "v1.client.item.index_186",
+                "operationId": "v1.client.item.index_188",
                 "description": "Return a paginated list of active items with optional filtering and sorting.",
                 "summary": "List Active Items",
                 "tags": [
@@ -3013,7 +3100,7 @@
         },
         "/api/v1/items/{item}": {
             "get": {
-                "operationId": "v1.client.item.show_187",
+                "operationId": "v1.client.item.show_189",
                 "description": "Return details for a single active item. Returns 404 if the item is inactive.",
                 "summary": "Show Item Details",
                 "tags": [
@@ -3115,7 +3202,7 @@
         },
         "/api/v1/orders": {
             "get": {
-                "operationId": "v1.client.order.index_189",
+                "operationId": "v1.client.order.index_191",
                 "description": "Return a paginated list of orders belonging to the authenticated user.",
                 "summary": "List Client Orders",
                 "tags": [
@@ -3318,7 +3405,7 @@
                 }
             },
             "post": {
-                "operationId": "v1.client.order.store_190",
+                "operationId": "v1.client.order.store_192",
                 "description": "Create a new order for the authenticated user from the requested items.",
                 "summary": "Create Order",
                 "tags": [
@@ -3421,7 +3508,7 @@
         },
         "/api/v1/orders/{order}": {
             "get": {
-                "operationId": "v1.client.order.show_191",
+                "operationId": "v1.client.order.show_193",
                 "description": "Return details for a single order owned by the authenticated user.",
                 "summary": "Show Order Details",
                 "tags": [
@@ -3904,7 +3991,8 @@
                             "type": "string",
                             "enum": [
                                 "available_now",
-                                "available_later"
+                                "available_later",
+                                "unavailable"
                             ]
                         }
                     },
@@ -4545,6 +4633,250 @@
                 }
             }
         },
+        "/api/v1/company/home": {
+            "get": {
+                "operationId": "property.companyHome",
+                "description": "Return company details, property statistics, and all company properties ordered from newest to oldest.\nAccessible by company owner and company employees.",
+                "summary": "Company Home",
+                "tags": [
+                    "API v1 / Property"
+                ],
+                "parameters": [
+                    {
+                        "name": "Accept",
+                        "in": "header",
+                        "description": "Expected response media type.",
+                        "schema": {
+                            "type": "string",
+                            "default": "application/json"
+                        },
+                        "example": "application/json"
+                    },
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Response localization language.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "en",
+                                "ar"
+                            ],
+                            "default": "en"
+                        },
+                        "example": "en"
+                    },
+                    {
+                        "name": "Api-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "Application API key required by the apikey middleware.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "company": {
+                                                    "allOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/CompanyResource"
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "city",
+                                                                "location"
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "stats": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total_properties": {
+                                                            "type": "integer"
+                                                        },
+                                                        "available_properties": {
+                                                            "type": "integer"
+                                                        },
+                                                        "unavailable_properties": {
+                                                            "type": "integer"
+                                                        },
+                                                        "scheduled_properties": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total_properties",
+                                                        "available_properties",
+                                                        "unavailable_properties",
+                                                        "scheduled_properties"
+                                                    ]
+                                                },
+                                                "properties": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "data": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/PropertyResource"
+                                                            }
+                                                        },
+                                                        "links": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "first": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "last": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "prev": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "next": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "first",
+                                                                "last",
+                                                                "prev",
+                                                                "next"
+                                                            ]
+                                                        },
+                                                        "meta": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "current_page": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "from": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "last_page": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "links": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "url": {
+                                                                                "type": [
+                                                                                    "string",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "label": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "active": {
+                                                                                "type": "boolean"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "url",
+                                                                            "label",
+                                                                            "active"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "path": {
+                                                                    "type": "string"
+                                                                },
+                                                                "per_page": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "to": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "total": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "current_page",
+                                                                "from",
+                                                                "last_page",
+                                                                "links",
+                                                                "path",
+                                                                "per_page",
+                                                                "to",
+                                                                "total"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "data",
+                                                        "links",
+                                                        "meta"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "company",
+                                                "stats",
+                                                "properties"
+                                            ]
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "additionalProperties": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/api/v1/company/properties": {
             "get": {
                 "operationId": "property.companyIndex",
@@ -4622,6 +4954,113 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/api/v1/properties/{property}/availability": {
+            "patch": {
+                "operationId": "property.updateAvailability",
+                "description": "Change a property's availability state: `available_now`, `available_later` (from/to dates), or `unavailable`.",
+                "summary": "Update Property Availability",
+                "tags": [
+                    "API v1 / Property"
+                ],
+                "parameters": [
+                    {
+                        "name": "property",
+                        "in": "path",
+                        "required": true,
+                        "description": "The property ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "Accept",
+                        "in": "header",
+                        "description": "Expected response media type.",
+                        "schema": {
+                            "type": "string",
+                            "default": "application/json"
+                        },
+                        "example": "application/json"
+                    },
+                    {
+                        "name": "Accept-Language",
+                        "in": "header",
+                        "description": "Response localization language.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "en",
+                                "ar"
+                            ],
+                            "default": "en"
+                        },
+                        "example": "en"
+                    },
+                    {
+                        "name": "Api-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "Application API key required by the apikey middleware.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdatePropertyAvailabilityRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 200
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/PropertyResource"
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "additionalProperties": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data",
+                                        "errors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -10752,49 +11191,6 @@
                     }
                 },
                 "responses": {
-                    "400": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "status": {
-                                            "type": "integer",
-                                            "const": 400
-                                        },
-                                        "message": {
-                                            "type": "string"
-                                        },
-                                        "data": {
-                                            "type": "object",
-                                            "additionalProperties": {}
-                                        },
-                                        "errors": {
-                                            "type": "object",
-                                            "properties": {
-                                                "message": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "message"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "status",
-                                        "message",
-                                        "data",
-                                        "errors"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "200": {
                         "description": "",
                         "content": {
@@ -10846,7 +11242,19 @@
                                                 },
                                                 "data": {
                                                     "type": "object",
-                                                    "additionalProperties": {}
+                                                    "properties": {
+                                                        "reset_token": {
+                                                            "type": "string"
+                                                        },
+                                                        "expires_in_minutes": {
+                                                            "type": "integer",
+                                                            "const": 15
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "reset_token",
+                                                        "expires_in_minutes"
+                                                    ]
                                                 },
                                                 "errors": {
                                                     "type": "object",
@@ -10860,6 +11268,49 @@
                                                 "errors"
                                             ]
                                         }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "const": 400
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {}
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message",
+                                        "data",
+                                        "errors"
                                     ]
                                 }
                             }
@@ -24369,14 +24820,16 @@
             },
             "AvailabilityTypeEnum": {
                 "type": "string",
-                "description": "| |\n|---|\n| `available_now` <br/> Available Now |\n| `available_later` <br/> Available Later |",
+                "description": "| |\n|---|\n| `available_now` <br/> Available Now |\n| `available_later` <br/> Available Later |\n| `unavailable` <br/> Unavailable |",
                 "enum": [
                     "available_now",
-                    "available_later"
+                    "available_later",
+                    "unavailable"
                 ],
                 "x-enumNames": [
                     "AVAILABLE_NOW",
-                    "AVAILABLE_LATER"
+                    "AVAILABLE_LATER",
+                    "UNAVAILABLE"
                 ],
                 "title": "AvailabilityTypeEnum"
             },
@@ -25886,6 +26339,9 @@
                     "role": {
                         "type": "string"
                     },
+                    "status": {
+                        "type": "string"
+                    },
                     "is_active": {
                         "type": "boolean"
                     },
@@ -25928,6 +26384,7 @@
                     "whatsapp",
                     "whatsapp_country_code",
                     "role",
+                    "status",
                     "is_active",
                     "invitation_sent_at",
                     "created_at",
@@ -28113,7 +28570,7 @@
                         "uniqueItems": true
                     },
                     "availability_type": {
-                        "description": "Step 2: Availability\n\n| |\n|---|\n| `available_now` <br/> Available Now |\n| `available_later` <br/> Available Later |",
+                        "description": "Step 2: Availability\n\n| |\n|---|\n| `available_now` <br/> Available Now |\n| `available_later` <br/> Available Later |\n| `unavailable` <br/> Unavailable |",
                         "$ref": "#/components/schemas/AvailabilityTypeEnum"
                     },
                     "available_from": {
@@ -28333,7 +28790,7 @@
                         "uniqueItems": true
                     },
                     "availability_type": {
-                        "description": "Step 2: Availability\n\n| |\n|---|\n| `available_now` <br/> Available Now |\n| `available_later` <br/> Available Later |",
+                        "description": "Step 2: Availability\n\n| |\n|---|\n| `available_now` <br/> Available Now |\n| `available_later` <br/> Available Later |\n| `unavailable` <br/> Unavailable |",
                         "$ref": "#/components/schemas/AvailabilityTypeEnum"
                     },
                     "available_from": {
@@ -28454,6 +28911,37 @@
                             "integer",
                             "null"
                         ]
+                    },
+                    "is_mine": {
+                        "type": "boolean"
+                    },
+                    "added_by": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "is_me": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "is_me"
+                        ]
+                    },
+                    "can_delete": {
+                        "type": "boolean"
                     },
                     "employee_id": {
                         "type": [
@@ -28631,7 +29119,8 @@
                                 "type": "string",
                                 "enum": [
                                     "available_now",
-                                    "available_later"
+                                    "available_later",
+                                    "unavailable"
                                 ]
                             }
                         ]
@@ -28738,6 +29227,8 @@
                     "publisher_type",
                     "publisher_id",
                     "created_by",
+                    "is_mine",
+                    "can_delete",
                     "employee_id",
                     "title",
                     "property_type",
@@ -28869,6 +29360,15 @@
                     "password": {
                         "type": "string"
                     },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "owner",
+                            "broker",
+                            "company_owner",
+                            "company_employee"
+                        ]
+                    },
                     "password_confirmation": {
                         "type": "string"
                     }
@@ -28876,6 +29376,7 @@
                 "required": [
                     "email",
                     "password",
+                    "type",
                     "password_confirmation"
                 ],
                 "title": "RegisterRequest"
@@ -28903,7 +29404,7 @@
                         "type": "string",
                         "format": "email"
                     },
-                    "code": {
+                    "reset_token": {
                         "type": "string"
                     },
                     "password": {
@@ -28915,7 +29416,7 @@
                 },
                 "required": [
                     "email",
-                    "code",
+                    "reset_token",
                     "password",
                     "password_confirmation"
                 ],
@@ -29836,6 +30337,32 @@
                 ],
                 "title": "UpdateOrderPaymentStatusRequest"
             },
+            "UpdatePropertyAvailabilityRequest": {
+                "type": "object",
+                "properties": {
+                    "availability_type": {
+                        "$ref": "#/components/schemas/AvailabilityTypeEnum"
+                    },
+                    "available_from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "available_to": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "availability_type"
+                ],
+                "title": "UpdatePropertyAvailabilityRequest"
+            },
             "UserClientResource": {
                 "type": "object",
                 "properties": {
@@ -29882,6 +30409,9 @@
                         "type": "boolean"
                     },
                     "is_verified": {
+                        "type": "boolean"
+                    },
+                    "is_completed": {
                         "type": "boolean"
                     },
                     "access_token": {
@@ -29965,7 +30495,8 @@
                     "company_id",
                     "status",
                     "is_active",
-                    "is_verified"
+                    "is_verified",
+                    "is_completed"
                 ],
                 "title": "UserClientResource"
             },
@@ -30094,11 +30625,23 @@
                 "type": "object",
                 "properties": {
                     "email": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "email"
                     },
                     "code": {
                         "type": "string",
                         "minLength": 4
+                    },
+                    "purpose": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "email_verification",
+                            "password_reset",
+                            null
+                        ]
                     }
                 },
                 "required": [

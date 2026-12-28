@@ -199,7 +199,7 @@ abstract class AuthAbstract
         // TODO : send request to admin to approve and notification to admin
 
         return $this->respondWithSuccess(
-            __('otp-sucess'),
+            __('OTP Verified Successfully'),
             ['user' => new AdminResource($user)]
         );
     }

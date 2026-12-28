@@ -105,11 +105,11 @@ class BaseApiController extends Controller
      * @param array $headers
      * @return mixed
      */
-    protected function respond($resources, array $headers = []): mixed
+    protected function respond($resources, array $headers = [], ?string $message = null): mixed
     {
         $response = [
             'status' => $this->getStatusCode() ?? 200,
-            'message' => !empty($data['message']) ? $data['message'] : '--',
+            'message' => !empty($message) ? $message : __('Success'),
             'data' => $resources
                 ->additional(['status' => $this->getStatusCode()])
                 ->response()->getData(true),

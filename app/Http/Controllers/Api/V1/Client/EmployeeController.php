@@ -31,7 +31,7 @@ class EmployeeController extends BaseApiController
 
         return $this->respondWithArray([
             'status' => 200,
-            'message' => '--',
+            'message' => __('Success'),
             'data' => [
                 'stats' => $result['stats'],
                 'employees' => EmployeeResource::collection($result['employees'])->response()->getData(true),

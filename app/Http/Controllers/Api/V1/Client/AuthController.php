@@ -115,7 +115,8 @@ class AuthController extends Controller
         return $this->respondWithModelData(
             new UserClientResource(
                 $user->load(['roles', 'city', 'location', 'company', 'employee'])
-            )
+            ),
+            message: __('Logged in Successfully')
         );
     }
 
@@ -207,7 +208,8 @@ class AuthController extends Controller
         $user = $this->authClientService->registerByEmail($request);
 
         return $this->respondWithModelData(
-            new UserClientResource($user)
+            new UserClientResource($user),
+            message: __('Registered Successfully')
         );
     }
 
