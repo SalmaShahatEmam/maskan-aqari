@@ -348,11 +348,9 @@ class AuthController extends Controller
      */
     public function resetPasswordWithOtp(ResetPasswordWithOtpRequest $request): JsonResponse
     {
-        $user = $this->authClientService->resetPasswordWithOtp($request);
+        $this->authClientService->resetPasswordWithOtp($request);
 
-        return $this->respondWithModelData(
-            new UserClientResource($user)
-        );
+        return $this->respondWithSuccess(__('Password Reset Successfully'));
     }
 
     /**
@@ -396,11 +394,9 @@ class AuthController extends Controller
      */
     public function forgetPasswordByEmail(ForgetPasswordEmailRequest $request): JsonResponse
     {
-        return $this->respondWithModelData(
-            new UserClientResource(
-                $this->authClientService->forgetPasswordByEmail($request)
-            )
-        );
+        $this->authClientService->forgetPasswordByEmail($request);
+
+        return $this->respondWithSuccess(__('If the email exists, a verification code has been sent'));
     }
 
 

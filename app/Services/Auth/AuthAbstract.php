@@ -116,37 +116,58 @@ abstract class AuthAbstract
 
     public function verifyOTP(VerifyOTPRequest $request): JsonResponse
     {
-        $user = User::where('email' , $request->email)->first();
+        $user = User::where('email', $request->email)->first();
+        if (is_null($user)) {
+            return $this->setStatusCode(422)->respondWithError(
+                __('Failed Operation'),
+                errors: ['code' => [__('Failed Operation')]]
+            );
+        }
+
         $user->loadMissing('latestOTPToken');
-        if (is_null($user->latestOTPToken)) {
-            return $this->respondWithSuccess(__('Failed Operation'));
+        $otp = $user->latestOTPToken;
+
+        if (is_null($otp)) {
+            return $this->setStatusCode(422)->respondWithError(
+                __('Failed Operation'),
+                errors: ['code' => [__('Failed Operation')]]
+            );
         }
 
-        if ($request->code != $user->latestOTPToken->code) {
-            return $this->setStatusCode(422)->respondWithError(__('Code Not Matched'),
-                errors: ['code' => [__('Code Not Matched')]]);
+        if ($request->code != $otp->code) {
+            return $this->setStatusCode(422)->respondWithError(
+                __('Code Not Matched'),
+                errors: ['code' => [__('Code Not Matched')]]
+            );
         }
 
-        if ($user->latestOTPToken?->isValid()) {
-            $user->latestOTPToken->update([
-                'active' => false,
-            ]);
-            $user->update([
-                'email_verified_at' => now(),
-            ]);
-        $user->access_token = is_null($user->currentAccessToken()) ? $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken : $user->currentAccessToken();
+        if (! $otp->isValid()) {
+            return $this->setStatusCode(422)->respondWithError(
+                __('Code Expired'),
+                errors: ['code' => [__('Code Expired')]]
+            );
+        }
 
-            // TODO : send request to admin to approve and notification to admin
+        if ($otp->purpose === AuthenticatableOtp::PURPOSE_PASSWORD_RESET) {
+            return $this->respondWithSuccess(__('OTP Verified Successfully'));
+        }
 
-            return $this->respondWithSuccess(
-           __('otp-sucess'),
-            ["user" => new AdminResource($user)]
+        $otp->update([
+            'active' => false,
+        ]);
+        $user->update([
+            'email_verified_at' => now(),
+        ]);
+        $user->access_token = is_null($user->currentAccessToken())
+            ? $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken
+            : $user->currentAccessToken();
+
+        // TODO : send request to admin to approve and notification to admin
+
+        return $this->respondWithSuccess(
+            __('otp-sucess'),
+            ['user' => new AdminResource($user)]
         );
-            //return $this->respondWithSuccess(__('otp-sucess'));
-        }
-
-        return $this->setStatusCode(422)->respondWithError(__('Code Expired'),
-            errors: ['code' => [__('Code Expired')]]);
     }
 
     /**
@@ -246,18 +267,22 @@ abstract class AuthAbstract
         return $user;
     }
 
-    protected function handelMailOTP($user)
+    protected function handelMailOTP($user, string $purpose = AuthenticatableOtp::PURPOSE_EMAIL_VERIFICATION)
     {
-        $user->loadMissing('latestOTPToken');
+        $latestOtp = $user->OTPTokens()
+            ->where('purpose', $purpose)
+            ->latest()
+            ->first();
+
         $sendMail = false;
         $createRecord = false;
 
-        if (is_null($user->latestOTPToken) || ! $user->latestOTPToken->isValid()) {
+        if (is_null($latestOtp) || ! $latestOtp->isValid()) {
             $user->OTP = '123456'; // randomCode(6, 1);
             $sendMail = false;
             $createRecord = true;
         } else {
-            $user->OTP = $user->latestOTPToken?->code;
+            $user->OTP = $latestOtp->code;
             $sendMail = false;
         }
 
@@ -269,6 +294,7 @@ abstract class AuthAbstract
         if ($createRecord && (! $sendMail || $user->mailed)) {
             $user->OTPTokens()->save(new AuthenticatableOtp([
                 'code' => $user->OTP,
+                'purpose' => $purpose,
             ]));
         }
 

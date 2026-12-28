@@ -17,7 +17,7 @@ class ForgetPasswordEmailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'exists:users,email,deleted_at,NULL'],
+            'email' => ['required', 'email'],
         ];
     }
 

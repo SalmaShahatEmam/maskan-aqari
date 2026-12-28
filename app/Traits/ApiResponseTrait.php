@@ -31,7 +31,7 @@ trait ApiResponseTrait
     {
         $response = [
             'status' => $data['status'] ?? 200,
-            'message' => !empty($data['message']) ? $data['message'] : '--',
+            'message' => !empty($data['message']) ? $data['message'] : __('Success'),
             'data' => !empty($data['data']) ? $data['data'] : new \stdClass(),
             'errors' => !empty($data['errors']) ? $data['errors'] : new \stdClass(),
         ];
@@ -187,7 +187,7 @@ trait ApiResponseTrait
     {
         $response = [
             'status' => $this->getStatusCode() ?? 200,
-            'message' => !empty($data['message']) ? $data['message'] : '--',
+            'message' => !empty($data['message']) ? $data['message'] : __('Success'),
             'data' => $resources
                 ->additional(['status' => $this->getStatusCode()]),
             'errors' => !empty($data['errors']) ? $data['errors'] : new \stdClass(),

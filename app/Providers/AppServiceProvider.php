@@ -16,7 +16,9 @@ use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\JsonApiResourc
 use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\PathParametersExtractor;
 use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\ValidateCallParametersExtractor;
 use Dedoc\Scramble\Support\RouteInfo;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Schema;
@@ -101,6 +103,12 @@ class AppServiceProvider extends ServiceProvider
 
         # setting helper class
         $this->app->singleton('setting', Setting::class);
+
+        RateLimiter::for('otp-verify', function (Request $request) {
+            $key = strtolower((string) $request->input('email')) . '|' . $request->ip();
+
+            return Limit::perMinute(5)->by($key);
+        });
 
         $this->configureScramble();
     }

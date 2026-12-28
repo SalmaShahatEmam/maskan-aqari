@@ -22,8 +22,8 @@ Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'emailLogin']);
     Route::post('forget-password', [AuthController::class, 'forgetPasswordByEmail']);
-    Route::post('verify-otp', [AuthController::class, 'verifyOTP']);
-    Route::post('reset-password', [AuthController::class, 'resetPasswordWithOtp']);
+    Route::post('verify-otp', [AuthController::class, 'verifyOTP'])->middleware('throttle:otp-verify');
+    Route::post('reset-password', [AuthController::class, 'resetPasswordWithOtp'])->middleware('throttle:otp-verify');
     Route::middleware(['auth:api'])->group(function () {
         Route::post('resend-otp', [AuthController::class, 'resendOTP']);
     });

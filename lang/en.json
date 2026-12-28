@@ -1,5 +1,12 @@
 {
-    "currency":"SAR",
-    "otp_message" :"Your OTP :code Please Donot Share it , Avaliable for 3 minutes",
-    "otp-sucess":"Your account has been created and your information has been sent to the administration for review. You will receive a text message if it is approved."
+    "currency": "SAR",
+    "otp_message": "Your OTP :code Please Donot Share it , Avaliable for 3 minutes",
+    "otp-sucess": "Your account has been created and your information has been sent to the administration for review. You will receive a text message if it is approved.",
+    "Success": "Success",
+    "If the email exists, a verification code has been sent": "If the email exists, a verification code has been sent",
+    "OTP Verified Successfully": "OTP Verified Successfully",
+    "Password Reset Successfully": "Password Reset Successfully",
+    "Failed Operation": "Failed Operation",
+    "Code Not Matched": "Code Not Matched",
+    "Code Expired": "Code Expired"
 }

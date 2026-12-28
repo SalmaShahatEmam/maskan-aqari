@@ -84,6 +84,7 @@ class AuthClientService extends AuthAbstract
             $user->OTP = '123456';
             $user->OTPTokens()->save(new AuthenticatableOtp([
                 'code' => '123456',
+                'purpose' => AuthenticatableOtp::PURPOSE_EMAIL_VERIFICATION,
             ]));
 
             $user->access_token = $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken;
@@ -94,53 +95,54 @@ class AuthClientService extends AuthAbstract
         return $user->load(['roles']);
     }
 
-    public function forgetPasswordByEmail(FormRequest $request): User
+    public function forgetPasswordByEmail(FormRequest $request): ?User
+    {
+        $validated = $request->validated();
+
+        $user = User::where('email', $validated['email'])->first();
+
+        if (! $user) {
+            return null;
+        }
+
+        return $this->handelMailOTP($user, AuthenticatableOtp::PURPOSE_PASSWORD_RESET);
+    }
+
+    public function resetPasswordWithOtp(FormRequest $request): void
     {
         $validated = $request->validated();
 
         $user = User::where('email', $validated['email'])->firstOrFail();
-        $user->update(['email_verified_at' => null]);
 
-        return $this->handelMailOTP($user);
-    }
+        $otp = $user->OTPTokens()
+            ->where('purpose', AuthenticatableOtp::PURPOSE_PASSWORD_RESET)
+            ->latest()
+            ->first();
 
-    public function resetPasswordWithOtp(FormRequest $request, $abilities = null): User
-    {
-        $validated = $request->validated();
-
-        $user = User::where('email', $validated['email'])
-            ->with('latestOTPToken')
-            ->firstOrFail();
-
-        if (is_null($user->latestOTPToken)) {
+        if (is_null($otp)) {
             throw ValidationException::withMessages([
                 'code' => [__('Failed Operation')],
             ]);
         }
 
-        if ($validated['code'] != $user->latestOTPToken->code) {
+        if ($validated['code'] != $otp->code) {
             throw ValidationException::withMessages([
                 'code' => [__('Code Not Matched')],
             ]);
         }
 
-        if (!$user->latestOTPToken->isValid()) {
+        if (! $otp->isValid()) {
             throw ValidationException::withMessages([
                 'code' => [__('Code Expired')],
             ]);
         }
 
-        return DB::transaction(function () use ($user, $validated, $abilities) {
-            $user->latestOTPToken->update(['active' => false]);
+        DB::transaction(function () use ($user, $otp, $validated) {
+            $otp->update(['active' => false]);
             $user->tokens()->delete();
             $user->update([
                 'password' => $validated['password'],
-                'email_verified_at' => $user->email_verified_at ?? now(),
             ]);
-
-            $user->access_token = $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken;
-
-            return $user->load(['roles']);
         });
     }
 

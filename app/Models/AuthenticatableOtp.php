@@ -16,6 +16,10 @@ class AuthenticatableOtp extends Model
 
     public const EXPIRATION_TIME = 3; // minutes
 
+    public const PURPOSE_EMAIL_VERIFICATION = 'email_verification';
+
+    public const PURPOSE_PASSWORD_RESET = 'password_reset';
+
     protected $guarded = [];
 
     protected $casts = [
