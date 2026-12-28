@@ -292,7 +292,6 @@ class UserResource extends Resource
     {
         return [
             UserTypeEnum::ADMIN => __('filament.users.types.admin'),
-            UserTypeEnum::INDIVIDUAL => __('filament.users.types.individual'),
             UserTypeEnum::OWNER => __('filament.users.types.owner'),
             UserTypeEnum::BROKER => __('filament.users.types.broker'),
             UserTypeEnum::COMPANY_OWNER => __('filament.users.types.company_owner'),

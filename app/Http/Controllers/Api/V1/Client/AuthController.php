@@ -302,7 +302,7 @@ class AuthController extends Controller
         }
         return $this->respondWithArray(
             ['data' => [
-                "verification_code" => $this->authClientService->resendOTP($request)->OTP,
+                "verification_code" => $returned->OTP,
             ]]
         );
     }

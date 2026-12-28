@@ -128,11 +128,10 @@ abstract class AuthAbstract
             );
         }
 
+        $purpose = $request->input('purpose') ?: AuthenticatableOtp::PURPOSE_EMAIL_VERIFICATION;
+
         $otp = $user->OTPTokens()
-            ->when(
-                $request->filled('purpose'),
-                fn ($query) => $query->where('purpose', $request->input('purpose'))
-            )
+            ->where('purpose', $purpose)
             ->latest('id')
             ->first();
 
@@ -185,15 +184,17 @@ abstract class AuthAbstract
             );
         }
 
-        $otp->update([
-            'active' => false,
-        ]);
-        $user->update([
-            'email_verified_at' => now(),
-        ]);
+        DB::transaction(function () use ($otp, $user): void {
+            $otp->update([
+                'active' => false,
+            ]);
+            $user->update([
+                'email_verified_at' => now(),
+            ]);
+        });
         $user->access_token = is_null($user->currentAccessToken())
             ? $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken
-            : $user->currentAccessToken();
+            : $request->bearerToken();
 
         // TODO : send request to admin to approve and notification to admin
 
@@ -304,7 +305,7 @@ abstract class AuthAbstract
     {
         $latestOtp = $user->OTPTokens()
             ->where('purpose', $purpose)
-            ->latest()
+            ->latest('id')
             ->first();
 
         $sendMail = false;
@@ -325,6 +326,10 @@ abstract class AuthAbstract
         }
 
         if ($createRecord && (! $sendMail || $user->mailed)) {
+            $user->OTPTokens()
+                ->where('purpose', $purpose)
+                ->update(['active' => false]);
+
             $user->OTPTokens()->save(new AuthenticatableOtp([
                 'code' => $user->OTP,
                 'purpose' => $purpose,

@@ -38,14 +38,14 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass@1234\",\n  \"password_confirmation\": \"Pass@1234\",\n  \"type\": \"individual\"\n}"
+          "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass@1234\",\n  \"password_confirmation\": \"Pass@1234\",\n  \"type\": \"owner\"\n}"
         },
         "url": {
           "raw": "{{base_url}}/api/v1/auth/register",
           "host": ["{{base_url}}"],
           "path": ["api", "v1", "auth", "register"]
         },
-        "description": "Public endpoint (no Bearer token required).\n\nKey is `type` (not `role`). Allowed values:\n- `individual`\n- `owner`\n- `broker`\n- `company_owner`\n- `company_employee`\n\nPassword rule: min 9 characters, must include letters, numbers, and symbols. `password_confirmation` is required.\n`device_name` is NOT used.\nNew accounts start with `is_verified: false` (`email_verified_at: null`). Current staging OTP code is fixed `123456` until SMTP domain is configured."
+        "description": "Public endpoint (no Bearer token required).\n\nKey is `type` (not `role`). Allowed values:\n- `owner`\n- `broker`\n- `company_owner`\n- `company_employee`\n\nPassword rule: min 9 characters, must include letters, numbers, and symbols. `password_confirmation` is required.\n`device_name` is NOT used.\nNew accounts start with `is_verified: false` (`email_verified_at: null`). Current staging OTP code is fixed `123456` until SMTP domain is configured."
       },
       "response": [
         {
@@ -59,7 +59,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass@1234\",\n  \"password_confirmation\": \"Pass@1234\",\n  \"type\": \"individual\"\n}"
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"Pass@1234\",\n  \"password_confirmation\": \"Pass@1234\",\n  \"type\": \"owner\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/v1/auth/register",
@@ -71,7 +71,7 @@
           "code": 200,
           "_postman_previewlanguage": "json",
           "header": [{ "key": "Content-Type", "value": "application/json" }],
-          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"individual\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": false,\n    \"access_token\": \"1|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"owner\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": false,\n    \"access_token\": \"1|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
         },
         {
           "name": "422 Unprocessable Entity - Validation Error",
@@ -110,7 +110,7 @@
           "code": 200,
           "_postman_previewlanguage": "json",
           "header": [{ "key": "Content-Type", "value": "application/json" }],
-          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"individual\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": true,\n    \"access_token\": \"2|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
+          "body": "{\n  \"status\": 200,\n  \"message\": \"--\",\n  \"data\": {\n    \"id\": 10,\n    \"name\": null,\n    \"email\": \"user@example.com\",\n    \"mobile\": null,\n    \"type\": \"owner\",\n    \"company_id\": null,\n    \"status\": \"ACTIVE\",\n    \"is_active\": true,\n    \"is_verified\": true,\n    \"access_token\": \"2|example_sanctum_token_placeholder\",\n    \"roles\": []\n  },\n  \"errors\": {}\n}"
         },
         {
           "name": "422 Unprocessable Entity - Wrong Credentials",
@@ -149,7 +149,7 @@
           "host": ["{{base_url}}"],
           "path": ["api", "v1", "auth", "verify-otp"]
         },
-        "description": "Verifies the 6-digit OTP code (expiration: 3 minutes). Optional `purpose` (`email_verification` or `password_reset`) ensures the OTP matches the intended flow. For `email_verification`, marks `email_verified_at = now()` (`is_verified: true`) and returns `data.user` + `data.user.access_token`."
+        "description": "Verifies the 6-digit OTP code (expiration: 3 minutes). `purpose` defaults to `email_verification` if omitted (preventing cross-flow conflicts with `password_reset`). For `email_verification`, marks `email_verified_at = now()` (`is_verified: true`) and returns `data.user` + `data.user.access_token`."
       },
       "response": [
         {
@@ -197,7 +197,7 @@
           "host": ["{{base_url}}"],
           "path": ["api", "v1", "auth", "resend-otp"]
         },
-        "description": "REQUIRES `Authorization: Bearer {{access_token}}`.\nNo body required. No server-side resend cooldown is currently enforced (only global API throttle: 120 req/min)."
+        "description": "REQUIRES `Authorization: Bearer {{access_token}}`.\nNo body required. Only resends the `email_verification` OTP (to resend a password reset OTP, call `POST /api/v1/auth/forget-password` again). No server-side resend cooldown is currently enforced (only global API throttle: 120 req/min)."
       },
       "response": [
         {
@@ -267,7 +267,7 @@
           "host": ["{{base_url}}"],
           "path": ["api", "v1", "auth", "verify-otp"]
         },
-        "description": "Public endpoint (rate limited: 5 req/min per email+IP).\nImmediately consumes (deactivates) the OTP and returns a single-use `reset_token` stored hashed in `password_reset_tokens` (valid for 15 minutes). The OTP is NEVER sent again in step 7."
+        "description": "Public endpoint (rate limited: 5 req/min per email+IP).\n`purpose: \"password_reset\"` is required here (if omitted, `verify-otp` defaults to `email_verification`). Immediately consumes (deactivates) the OTP and returns a single-use `reset_token` stored hashed in `password_reset_tokens` (valid for 15 minutes). The OTP is NEVER sent again in step 7."
       },
       "response": [
         {

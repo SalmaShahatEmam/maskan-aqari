@@ -11,7 +11,7 @@ use Illuminate\Validation\Rules\Password;
  * @bodyParam email string required The E-Mail Address of the user. Example: user@example.com
  * @bodyParam password string required The user password (more than 8 characters, with letters, numbers, and symbols). Example: Pass@1234
  * @bodyParam password_confirmation string required The password confirmation. Example: Pass@1234
- * @bodyParam type string required The user account type. Example: individual
+ * @bodyParam type string required The user account type. Example: owner
  */
 class RegisterRequest extends FormRequest
 {
