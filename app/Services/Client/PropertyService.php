@@ -125,14 +125,19 @@ class PropertyService
      * @param  array<int, string>  $relations
      * @return array{company: Company, stats: array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int}, properties: LengthAwarePaginator}
      */
-    public function companyHome(User $user, array $relations = [], int $limit = 10): array
+    public function companyHome(User $user, array $relations = [], int $limit = 10, bool $onlyMine = false): array
     {
         $company = $this->resolveCompany($user)->loadMissing(['city', 'location']);
 
         return [
             'company' => $company,
             'stats' => $this->repository->getCompanyStats($company->id),
-            'properties' => $this->repository->getCompanyProperties($company->id, $relations, $limit),
+            'properties' => $this->repository->getCompanyProperties(
+                companyId: $company->id,
+                relations: $relations,
+                limit: $limit,
+                createdBy: $onlyMine ? $user->id : null
+            ),
         ];
     }
 

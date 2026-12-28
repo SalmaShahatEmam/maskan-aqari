@@ -6,11 +6,13 @@ use App\Enum\AvailabilityTypeEnum;
 use App\Enum\FinishingTypeEnum;
 use App\Enum\PropertyStatusEnum;
 use App\Enum\PropertyTypeEnum;
+use App\Enum\UserTypeEnum;
 use App\Http\Resources\Api\V1\Dashboard\CityResource;
 use App\Http\Resources\Api\V1\Dashboard\LocationResource;
 use App\Models\Broker;
 use App\Models\Company;
 use App\Models\Owner;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -31,6 +33,13 @@ class PropertyResource extends JsonResource
                 };
             }),
             'created_by' => $this->created_by,
+            'is_mine' => $this->isMine($request),
+            'added_by' => $this->whenLoaded('createdBy', fn () => $this->createdBy ? [
+                'id' => $this->createdBy->id,
+                'name' => $this->createdBy->name,
+                'is_me' => $this->isMine($request),
+            ] : null),
+            'can_delete' => $this->canDelete($request),
             'employee_id' => $this->employee_id,
             'employee' => new EmployeeResource($this->whenLoaded('employee')),
             'title' => $this->title,
@@ -79,5 +88,40 @@ class PropertyResource extends JsonResource
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];
+    }
+
+    private function isMine(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user !== null
+            && $this->created_by !== null
+            && (int) $this->created_by === (int) $user->id;
+    }
+
+    private function canDelete(Request $request): bool
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return false;
+        }
+
+        $belongsToSameCompany = $this->publisher_type === Company::class
+            && $user->company_id !== null
+            && (int) $this->publisher_id === (int) $user->company_id;
+
+        if ($user->type === UserTypeEnum::COMPANY_EMPLOYEE) {
+            if (!$belongsToSameCompany) {
+                return false;
+            }
+
+            $user->loadMissing('roles');
+
+            return $user->roles->contains('slug', Role::ROLE_COMPANY_MANAGER);
+        }
+
+        return $this->isMine($request)
+            || ($user->type === UserTypeEnum::COMPANY_OWNER && $belongsToSameCompany);
     }
 }

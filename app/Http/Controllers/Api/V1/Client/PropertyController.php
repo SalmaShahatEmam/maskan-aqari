@@ -20,7 +20,7 @@ class PropertyController extends BaseApiController
         private readonly PropertyService $propertyService
     ) {
         parent::__construct($repository, PropertyResource::class, 'properties');
-        $this->relations = ['city', 'location', 'amenities', 'publisher', 'employee'];
+        $this->relations = ['city', 'location', 'amenities', 'publisher', 'employee', 'createdBy'];
     }
 
     /**
@@ -34,7 +34,8 @@ class PropertyController extends BaseApiController
         $result = $this->propertyService->companyHome(
             user: request()->user(),
             relations: $this->relations,
-            limit: (int) request('limit', 10)
+            limit: (int) request('limit', 10),
+            onlyMine: filter_var(request('mine', false), FILTER_VALIDATE_BOOLEAN)
         );
 
         return $this->respondWithArray([

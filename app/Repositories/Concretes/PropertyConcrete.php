@@ -43,14 +43,19 @@ class PropertyConcrete extends BaseConcrete implements PropertyContract
         ];
     }
 
-    public function getCompanyProperties(int $companyId, array $relations = [], int $limit = 10): LengthAwarePaginator
-    {
+    public function getCompanyProperties(
+        int $companyId,
+        array $relations = [],
+        int $limit = 10,
+        ?int $createdBy = null
+    ): LengthAwarePaginator {
         $perPage = max(1, min($limit, 100));
 
         return $this->model->newQuery()
             ->with($relations)
             ->where('publisher_type', Company::class)
             ->where('publisher_id', $companyId)
+            ->when($createdBy !== null, fn ($query) => $query->where('created_by', $createdBy))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage);

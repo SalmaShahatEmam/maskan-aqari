@@ -14,5 +14,10 @@ interface PropertyContract extends BaseContract
     /**
      * @param  array<int, string>  $relations
      */
-    public function getCompanyProperties(int $companyId, array $relations = [], int $limit = 10): LengthAwarePaginator;
+    public function getCompanyProperties(
+        int $companyId,
+        array $relations = [],
+        int $limit = 10,
+        ?int $createdBy = null
+    ): LengthAwarePaginator;
 }
