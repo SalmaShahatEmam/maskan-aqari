@@ -70,20 +70,23 @@ class AuthClientService extends AuthAbstract
     {
         $validated = $request->validated();
 
-        return DB::transaction(function () use ($validated, $abilities) {
+        $user = DB::transaction(function () use ($validated, $abilities) {
             $user = User::create([
                 'email' => $validated['email'],
                 'password' => $validated['password'],
-                'type' => null,
+                'type' => $validated['type'],
                 'status' => UserStatusEnum::ACTIVE,
                 'is_active' => 1,
             ]);
 
             $user->access_token = $user->createToken('snctumToken', $abilities ?? [], now()->addHours(1))->plainTextToken;
-       //     $this->handelMailOTP($user);
 
-            return $user->load(['roles']);
+            return $user;
         });
+
+        $this->handelMailOTP($user);
+
+        return $user->load(['roles']);
     }
 
     public function forgetPasswordByEmail(FormRequest $request, $abilities = null): User
