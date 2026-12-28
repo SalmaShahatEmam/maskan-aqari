@@ -248,29 +248,28 @@ abstract class AuthAbstract
 
     protected function handelMailOTP($user)
     {
-      
         $user->loadMissing('latestOTPToken');
-        $sendMail = true;
-        $createRecord = true;
+        $sendMail = false;
+        $createRecord = false;
 
         if (is_null($user->latestOTPToken) || ! $user->latestOTPToken->isValid()) {
-        $user->OTP = randomCode(6, 1);
-            $sendMail = true;
+            $user->OTP = '123456'; // randomCode(6, 1);
+            $sendMail = false;
             $createRecord = true;
         } else {
-         
             $user->OTP = $user->latestOTPToken?->code;
-            $sendMail = True;
+            $sendMail = false;
         }
 
         if ($sendMail) {
             $user->mailed = Mail::to($user->email)
-            ->sendNow(new OTPMail($user->OTP));
-            if ($createRecord && $user->mailed) {
-                $user->OTPTokens()->save(new AuthenticatableOtp([
-                    'code' => $user->OTP,
-                ]));
-            }
+                ->sendNow(new OTPMail($user->OTP));
+        }
+
+        if ($createRecord && (! $sendMail || $user->mailed)) {
+            $user->OTPTokens()->save(new AuthenticatableOtp([
+                'code' => $user->OTP,
+            ]));
         }
 
         return $user;

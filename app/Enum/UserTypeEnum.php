@@ -5,7 +5,7 @@ namespace App\Enum;
 enum UserTypeEnum: string
 {
     public const ADMIN = 'admin';
-    public const INDIVIDUAL = 'individual';
+  //  public const INDIVIDUAL = 'individual';
     public const OWNER = 'owner';
     public const BROKER = 'broker';
     public const COMPANY_OWNER = 'company_owner';
