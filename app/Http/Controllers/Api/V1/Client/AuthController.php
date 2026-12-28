@@ -95,9 +95,26 @@ class AuthController extends Controller
     {
         $user = $this->authClientService->login($request);
 
+        if ($user->type === UserTypeEnum::COMPANY_EMPLOYEE) {
+            $user->loadMissing('employee');
+
+            if (
+                $user->status === UserStatusEnum::SUSPENDED
+                || ($user->employee && $user->employee->status === UserStatusEnum::SUSPENDED)
+            ) {
+                $user->tokens()->where('token', hash('sha256', explode('|', (string) $user->access_token, 2)[1] ?? ''))->delete();
+
+                return $this->respondWithErrors(__('Account is suspended'), 403, [
+                    'account' => [__('Account is suspended')],
+                ]);
+            }
+
+            $this->authClientService->activateEmployeeIfPending($user);
+        }
+
         return $this->respondWithModelData(
             new UserClientResource(
-                $user->load(['roles', 'city', 'location', 'company'])
+                $user->load(['roles', 'city', 'location', 'company', 'employee'])
             )
         );
     }

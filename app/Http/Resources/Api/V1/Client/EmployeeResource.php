@@ -20,6 +20,7 @@ class EmployeeResource extends JsonResource
             'whatsapp' => $this->whatsapp,
             'whatsapp_country_code' => $this->whatsapp_country_code,
             'role' => $this->role_slug,
+            'status' => $this->status,
             'is_active' => (bool) $this->is_active,
             'invitation_sent_at' => $this->invitation_sent_at?->toISOString(),
             'properties_count' => $this->whenCounted('properties'),

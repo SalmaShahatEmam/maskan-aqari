@@ -24,7 +24,7 @@ class EmployeeController extends BaseApiController
     {
         $result = $this->employeeService->list(
             actor: request()->user(),
-            filters: request()->all(),
+            filters: request()->only(['keyword', 'is_active', 'status', 'role_slug']),
             relations: $this->relations,
             limit: (int) request('limit', 10)
         );

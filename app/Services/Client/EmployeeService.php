@@ -42,8 +42,9 @@ class EmployeeService
 
         $stats = [
             'total' => $this->repository->countWithFilters(['company_id' => $companyId]),
-            'active' => $this->repository->countWithFilters(['company_id' => $companyId, 'is_active' => true]),
-            'inactive' => $this->repository->countWithFilters(['company_id' => $companyId, 'is_active' => false]),
+            'active' => $this->repository->countWithFilters(['company_id' => $companyId, 'status' => UserStatusEnum::ACTIVE]),
+            'pending' => $this->repository->countWithFilters(['company_id' => $companyId, 'status' => UserStatusEnum::PENDING]),
+            'inactive' => $this->repository->countWithFilters(['company_id' => $companyId, 'status' => UserStatusEnum::SUSPENDED]),
         ];
 
         return [
@@ -75,8 +76,8 @@ class EmployeeService
                 'password' => $plainPassword,
                 'type' => UserTypeEnum::COMPANY_EMPLOYEE,
                 'company_id' => $actor->company_id,
-                'status' => UserStatusEnum::ACTIVE,
-                'is_active' => 1,
+                'status' => UserStatusEnum::PENDING,
+                'is_active' => 0,
             ]);
 
             $employeeUser->syncRoles([$this->findOrCreateCompanyRole($roleSlug)]);
@@ -91,7 +92,8 @@ class EmployeeService
                 'whatsapp' => $validated['whatsapp'],
                 'whatsapp_country_code' => $validated['whatsapp_country_code'],
                 'role_slug' => $roleSlug,
-                'is_active' => true,
+                'status' => UserStatusEnum::PENDING,
+                'is_active' => false,
                 'invitation_sent_at' => now(),
             ]);
         });
@@ -144,18 +146,22 @@ class EmployeeService
     {
         $this->ensureCanManage($actor, $employee);
 
-        $newState = !$employee->is_active;
+        $newActive = $employee->status !== UserStatusEnum::ACTIVE;
+        $newStatus = $newActive ? UserStatusEnum::ACTIVE : UserStatusEnum::SUSPENDED;
 
-        DB::transaction(function () use ($employee, $newState) {
-            $employee->update(['is_active' => $newState]);
+        DB::transaction(function () use ($employee, $newActive, $newStatus) {
+            $employee->update([
+                'is_active' => $newActive,
+                'status' => $newStatus,
+            ]);
 
             if ($employee->user) {
                 $employee->user->update([
-                    'is_active' => $newState ? 1 : 0,
-                    'status' => $newState ? UserStatusEnum::ACTIVE : UserStatusEnum::SUSPENDED,
+                    'is_active' => $newActive ? 1 : 0,
+                    'status' => $newStatus,
                 ]);
 
-                if (!$newState) {
+                if (!$newActive) {
                     $employee->user->tokens()->delete();
                 }
             }

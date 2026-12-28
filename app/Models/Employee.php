@@ -27,6 +27,7 @@ class Employee extends Model
         'email',
         'role_slug',
         'is_active',
+        'status',
         'invitation_sent_at',
     ];
 
@@ -38,6 +39,7 @@ class Employee extends Model
     protected array $filters = [
         'keyword',
         'is_active',
+        'status',
         'role_slug',
         'company_id',
     ];
@@ -55,6 +57,23 @@ class Employee extends Model
     public function scopeOfIs_active(Builder $query, mixed $isActive): Builder
     {
         return $query->where('is_active', filter_var($isActive, FILTER_VALIDATE_BOOLEAN));
+    }
+
+    public function scopeOfStatus(Builder $query, mixed $status): Builder
+    {
+        $values = is_array($status) ? $status : explode(',', (string) $status);
+        $normalized = array_values(array_filter(array_map(
+            fn ($item) => strtoupper(trim((string) $item)),
+            $values
+        )));
+
+        if (empty($normalized)) {
+            return $query;
+        }
+
+        return count($normalized) === 1
+            ? $query->where('status', $normalized[0])
+            : $query->whereIn('status', $normalized);
     }
 
     public function scopeOfRole_slug(Builder $query, string $roleSlug): Builder

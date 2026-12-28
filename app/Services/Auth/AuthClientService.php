@@ -527,6 +527,38 @@ Notification::send($admins, new AdminNotification([
         return $employee->fresh(['roles', 'company']);
     }
 
+    public function activateEmployeeIfPending(User $user): void
+    {
+        if ($user->type !== UserTypeEnum::COMPANY_EMPLOYEE) {
+            return;
+        }
+
+        $user->loadMissing('employee');
+
+        $isPending = $user->status === UserStatusEnum::PENDING
+            || ($user->employee && $user->employee->status === UserStatusEnum::PENDING);
+
+        if (!$isPending) {
+            return;
+        }
+
+        DB::transaction(function () use ($user): void {
+            if ($user->status === UserStatusEnum::PENDING) {
+                $user->update([
+                    'status' => UserStatusEnum::ACTIVE,
+                    'is_active' => 1,
+                ]);
+            }
+
+            if ($user->employee && $user->employee->status === UserStatusEnum::PENDING) {
+                $user->employee->update([
+                    'status' => UserStatusEnum::ACTIVE,
+                    'is_active' => true,
+                ]);
+            }
+        });
+    }
+
     public function resendEmployeeInvitation(User $owner, int $employeeId): User
     {
         $employee = User::where('id', $employeeId)
