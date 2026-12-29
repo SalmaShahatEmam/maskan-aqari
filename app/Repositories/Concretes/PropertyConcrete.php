@@ -4,6 +4,7 @@ namespace App\Repositories\Concretes;
 
 use App\Enum\AvailabilityTypeEnum;
 use App\Models\Company;
+use App\Models\Employee;
 use App\Models\Property;
 use App\Repositories\Contracts\PropertyContract;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -34,12 +35,16 @@ class PropertyConcrete extends BaseConcrete implements PropertyContract
         $total = (int) ($row->total_properties ?? 0);
         $available = (int) ($row->available_properties ?? 0);
         $scheduled = (int) ($row->scheduled_properties ?? 0);
+        $employeesCount = Employee::query()
+            ->where('company_id', $companyId)
+            ->count();
 
         return [
             'total_properties' => $total,
             'available_properties' => $available,
             'unavailable_properties' => max($total - $available, 0),
             'scheduled_properties' => $scheduled,
+            'employees_count' => $employeesCount,
         ];
     }
 

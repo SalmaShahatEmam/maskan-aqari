@@ -84,6 +84,8 @@ class Property extends Model implements HasMedia
 
     protected array $filters = [
         'title',
+        'keyword',
+        'search',
         'property_type',
         'city_id',
         'location_id',
@@ -113,7 +115,35 @@ class Property extends Model implements HasMedia
     # Scopes
     public function scopeOfTitle(Builder $query, string $title): Builder
     {
-        return $query->where('title', 'LIKE', "%{$title}%");
+        return $this->applyTextSearch($query, $title);
+    }
+
+    public function scopeOfKeyword(Builder $query, string $keyword): Builder
+    {
+        return $this->applyTextSearch($query, $keyword);
+    }
+
+    public function scopeOfSearch(Builder $query, string $search): Builder
+    {
+        return $this->applyTextSearch($query, $search);
+    }
+
+    private function applyTextSearch(Builder $query, string $term): Builder
+    {
+        $term = trim($term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($term): void {
+            $q->where('title', 'LIKE', "%{$term}%")
+                ->orWhere('compound_name', 'LIKE', "%{$term}%")
+                ->orWhere('district', 'LIKE', "%{$term}%")
+                ->orWhereHas('employee', function (Builder $employeeQuery) use ($term): void {
+                    $employeeQuery->where('name', 'LIKE', "%{$term}%");
+                });
+        });
     }
 
     public function scopeOfProperty_type(Builder $query, string $type): Builder
