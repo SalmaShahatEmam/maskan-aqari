@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
  * @bodyParam address string optional Company headquarters address. Example: Nasr City, Cairo
  * @bodyParam commercial_register file optional Valid commercial register (jpg,jpeg,png,webp,pdf, max 10MB).
  * @bodyParam tax_card file optional Valid tax card (jpg,jpeg,png,webp,pdf, max 10MB).
- * @bodyParam identity_type string required Representative identity type: national_id or passport. Example: national_id
+ * @bodyParam identity_type string optional Representative identity type: national_id or passport. Required when neither commercial_register nor tax_card is provided. Example: national_id
  * @bodyParam identity_front file required_if:identity_type,national_id Front image/pdf of national ID (max 5MB).
  * @bodyParam identity_back file required_if:identity_type,national_id Back image/pdf of national ID (max 5MB).
  * @bodyParam passport file required_if:identity_type,passport Image/pdf of passport (max 5MB).
@@ -40,7 +40,11 @@ class CompanyCreateAccountRequest extends FormRequest
             'commercial_register' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
             'tax_card' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:10240'],
 
-            'identity_type' => ['required', Rule::enum(IdentityTypeEnum::class)],
+            'identity_type' => [
+                'required_without_all:commercial_register,tax_card',
+                'nullable',
+                Rule::enum(IdentityTypeEnum::class),
+            ],
             'identity_front' => [
                 'required_if:identity_type,' . IdentityTypeEnum::NATIONAL_ID->value,
                 'nullable',
@@ -62,6 +66,13 @@ class CompanyCreateAccountRequest extends FormRequest
                 'mimes:jpg,jpeg,png,webp,pdf',
                 'max:5120',
             ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'identity_type.required_without_all' => __('Identity proof is required when neither commercial register nor tax card is provided'),
         ];
     }
 

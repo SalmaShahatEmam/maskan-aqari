@@ -254,6 +254,8 @@ Notification::send($admins, new AdminNotification([
         $validated = $request->validated();
 
         return DB::transaction(function () use ($request, $user, $validated) {
+            $identityType = $validated['identity_type'] ?? null;
+
             $company = Company::create([
                 'owner_id' => $user->id,
                 'name' => $validated['name'],
@@ -263,7 +265,7 @@ Notification::send($admins, new AdminNotification([
                 'whatsapp_country_code' => $validated['whatsapp_country_code'],
                 'email' => $user->email,
                 'address' => $validated['address'] ?? null,
-                'identity_type' => $validated['identity_type'],
+                'identity_type' => $identityType,
                 'approval_status' => ProviderApprovalStatusEnum::REVIEW,
                 'is_active' => true,
             ]);
@@ -275,14 +277,14 @@ Notification::send($admins, new AdminNotification([
                 $company->addMediaFromRequest('tax_card')->toMediaCollection('tax_card');
             }
 
-            if ($validated['identity_type'] === IdentityTypeEnum::NATIONAL_ID->value) {
+            if ($identityType === IdentityTypeEnum::NATIONAL_ID->value) {
                 if ($request->hasFile('identity_front')) {
                     $company->addMediaFromRequest('identity_front')->toMediaCollection('identity_front');
                 }
                 if ($request->hasFile('identity_back')) {
                     $company->addMediaFromRequest('identity_back')->toMediaCollection('identity_back');
                 }
-            } elseif ($validated['identity_type'] === IdentityTypeEnum::PASSPORT->value) {
+            } elseif ($identityType === IdentityTypeEnum::PASSPORT->value) {
                 if ($request->hasFile('passport')) {
                     $company->addMediaFromRequest('passport')->toMediaCollection('passport');
                 }

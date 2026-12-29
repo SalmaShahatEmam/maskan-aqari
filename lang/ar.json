@@ -16,6 +16,7 @@
     "Availability Type":"حالة الإتاحة",
     "Available From":"متاح من تاريخ",
     "Available To":"متاح إلى تاريخ",
+    "Identity proof is required when neither commercial register nor tax card is provided":"يجب إرفاق إثبات الهوية (بطاقة رقم قومي أو جواز سفر) في حالة عدم إرفاق السجل التجاري أو البطاقة الضريبية.",
     "Failed Operation":"عملية غير ناجحة",
     "Successfull Operation":"عملية ناجحة",
     "otp-sucess":" تم التحقق من الكود بنجاح",
