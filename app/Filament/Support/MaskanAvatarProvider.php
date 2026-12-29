@@ -13,10 +13,10 @@ class MaskanAvatarProvider implements AvatarProvider
     {
         $name = (string) Filament::getNameForDefaultAvatar($record);
 
-        return self::monogramDataUri($name, '#0f766e', '#ffffff');
+        return self::monogramDataUri($name, '#2563EB', '#ffffff');
     }
 
-    public static function monogramDataUri(?string $name, string $bg = '#0f766e', string $fg = '#ffffff'): string
+    public static function monogramDataUri(?string $name, string $bg = '#2563EB', string $fg = '#ffffff'): string
     {
         $initials = self::extractInitials($name);
         $safeInitials = htmlspecialchars($initials, ENT_QUOTES | ENT_XML1, 'UTF-8');
@@ -26,7 +26,7 @@ class MaskanAvatarProvider implements AvatarProvider
   <defs>
     <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="{$bg}" />
-      <stop offset="100%" stop-color="#115e59" />
+      <stop offset="100%" stop-color="#003EA8" />
     </linearGradient>
   </defs>
   <rect width="80" height="80" rx="40" fill="url(#g)" />

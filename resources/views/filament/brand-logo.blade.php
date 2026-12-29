@@ -4,8 +4,8 @@
 
 <div class="maskan-brand inline-flex items-center gap-2.5 select-none">
     <span
-        class="maskan-brand-mark inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm"
-        style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);"
+        class="maskan-brand-mark inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+        style="background: linear-gradient(135deg, #2563EB 0%, #004AC6 55%, #003EA8 100%); box-shadow: 0 2px 10px rgba(37, 99, 235, 0.28);"
         aria-hidden="true"
     >
         <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
@@ -16,10 +16,10 @@
     </span>
 
     <span class="flex flex-col leading-none">
-        <span class="text-base font-bold tracking-tight text-slate-900 dark:text-white" style="letter-spacing: 0.04em;">
+        <span class="maskan-brand-title text-base font-bold tracking-tight" style="letter-spacing: 0.04em;">
             MASKAN
         </span>
-        <span class="mt-0.5 text-[10px] font-medium text-teal-700 dark:text-teal-400">
+        <span class="maskan-brand-sub mt-0.5 text-[10px] font-medium">
             {{ $isAr ? 'إدارة العقارات' : 'Real Estate' }}
         </span>
     </span>

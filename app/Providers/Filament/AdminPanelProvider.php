@@ -58,12 +58,12 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Light)
             ->colors([
-                'primary' => Color::hex('#0f766e'),
+                'primary' => Color::hex('#2563EB'),
                 'gray' => Color::Slate,
-                'info' => Color::Sky,
-                'success' => Color::Emerald,
-                'warning' => Color::Amber,
-                'danger' => Color::Rose,
+                'info' => Color::hex('#38569F'),
+                'success' => Color::hex('#10B981'),
+                'warning' => Color::hex('#F59E0B'),
+                'danger' => Color::hex('#BA1A1A'),
             ])
             ->navigationGroups([
                 'accounts' => NavigationGroup::make()

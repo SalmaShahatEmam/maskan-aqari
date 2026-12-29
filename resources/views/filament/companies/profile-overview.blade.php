@@ -51,7 +51,7 @@
                     />
                 </a>
             @else
-                <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f766e, #115e59); color: #ffffff; font-size: 1.35rem; font-weight: 700; flex-shrink: 0; letter-spacing: 0.04em; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);">
+                <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563EB, #003EA8); color: #ffffff; font-size: 1.35rem; font-weight: 700; flex-shrink: 0; letter-spacing: 0.04em; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.28);">
                     {{ $initials ?: 'CO' }}
                 </div>
             @endif
@@ -64,7 +64,7 @@
                     <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $approvalConfig['bg'] }}; color: {{ $approvalConfig['text'] }}; border: 1px solid {{ $approvalConfig['border'] }};">
                         {{ $approvalConfig['label'] }}
                     </span>
-                    <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $record->is_active ? '#f0fdfa' : '#f1f5f9' }}; color: {{ $record->is_active ? '#0f766e' : '#64748b' }}; border: 1px solid {{ $record->is_active ? '#99f6e4' : '#e2e8f0' }};">
+                    <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $record->is_active ? '#EFF6FF' : '#F8FAFC' }}; color: {{ $record->is_active ? '#004AC6' : '#64748B' }}; border: 1px solid {{ $record->is_active ? '#B4C5FF' : '#E2E8F0' }};">
                         {{ $record->is_active ? ($isAr ? 'حساب مفعل' : 'Active Account') : ($isAr ? 'حساب غير مفعل' : 'Inactive Account') }}
                     </span>
                 </div>
@@ -99,7 +99,7 @@
             <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
                 {{ $isAr ? 'العقارات المتاحة' : 'Active Properties' }}
             </div>
-            <div class="mt-1 text-2xl font-bold" style="color: #16a34a;">
+            <div class="mt-1 text-2xl font-bold" style="color: #10B981;">
                 {{ $availableProperties }}
             </div>
         </div>
@@ -108,7 +108,7 @@
             <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
                 {{ $isAr ? 'الموظفون' : 'Employees' }}
             </div>
-            <div class="mt-1 text-2xl font-bold" style="color: #0d9488;">
+            <div class="mt-1 text-2xl font-bold" style="color: #2563EB;">
                 {{ $employeesCount }}
             </div>
         </div>
@@ -117,7 +117,7 @@
             <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
                 {{ $isAr ? 'خطط العمولات' : 'Commission Plans' }}
             </div>
-            <div class="mt-1 text-2xl font-bold" style="color: #7c3aed;">
+            <div class="mt-1 text-2xl font-bold" style="color: #004AC6;">
                 {{ $plansCount }}
             </div>
         </div>
