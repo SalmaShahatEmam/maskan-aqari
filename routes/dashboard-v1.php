@@ -127,7 +127,8 @@ Route::middleware(['auth:api'])->group(function () {
 
     // Privacy Policy
     Route::get('active-privacy-policy', [PrivacyPolicySectionController::class, 'active']);
-    Route::apiResource('privacy-policy', PrivacyPolicySectionController::class);
+    Route::apiResource('privacy-policy', PrivacyPolicySectionController::class)
+        ->parameters(['privacy-policy' => 'privacyPolicy']);
     Route::get('privacy-policy/{privacyPolicy}/toggle-active', [PrivacyPolicySectionController::class, 'toggleActive']);
 
     // Items

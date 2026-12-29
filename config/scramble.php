@@ -67,7 +67,7 @@ return [
     'public' => env('SCRAMBLE_PUBLIC', false),
 
     'ui' => [
-        'title' => null,
+        'title' => 'MASKAN API',
     ],
 
     /*

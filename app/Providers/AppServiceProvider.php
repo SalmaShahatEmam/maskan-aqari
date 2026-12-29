@@ -137,10 +137,56 @@ class AppServiceProvider extends ServiceProvider
         Scramble::resolveTagsUsing(function (RouteInfo $routeInfo, Operation $operation): array {
             $uri = ltrim($routeInfo->route->uri(), '/');
 
+            if (Str::startsWith($uri, 'api/v1/')) {
+                $path = Str::after($uri, 'api/v1/');
+
+                $group = match (true) {
+                    Str::startsWith($path, 'auth/') => '01. Auth',
+                    Str::startsWith($path, 'broker/') => '02. Broker',
+                    Str::startsWith($path, 'owner/') => '03. Owner',
+                    Str::startsWith($path, 'company/employees') => '05. Company Employees',
+                    Str::startsWith($path, 'company/commission-plans') => '06. Company Commission Plans',
+                    Str::startsWith($path, 'company/') => '04. Company',
+                    Str::startsWith($path, 'properties') => '07. Properties',
+                    Str::startsWith($path, 'amenities') => '08. Amenities',
+                    Str::startsWith($path, 'faqs') => '09. FAQs',
+                    Str::startsWith($path, 'privacy-policy') => '10. Privacy Policy',
+                    Str::startsWith($path, 'items') => '11. Items',
+                    Str::startsWith($path, 'orders'), Str::startsWith($path, 'payment-methods') => '12. Orders & Checkout',
+                    Str::startsWith($path, 'webhooks/') => '13. Webhooks',
+                    default => $routeInfo->isClassBased()
+                        ? Str::of(class_basename($routeInfo->className()))
+                            ->replaceLast('Controller', '')
+                            ->headline()
+                            ->toString()
+                        : 'General',
+                };
+
+                return ["API v1 / {$group}"];
+            }
+
+            if (Str::startsWith($uri, 'client-api/v1/')) {
+                $path = Str::after($uri, 'client-api/v1/');
+
+                $group = match (true) {
+                    Str::startsWith($path, 'auth/broker/') => 'Broker',
+                    Str::startsWith($path, 'auth/company/'),
+                    Str::startsWith($path, 'auth/employee/'),
+                    Str::startsWith($path, 'company/') => 'Company',
+                    Str::startsWith($path, 'auth/') => 'Auth',
+                    default => $routeInfo->isClassBased()
+                        ? Str::of(class_basename($routeInfo->className()))
+                            ->replaceLast('Controller', '')
+                            ->headline()
+                            ->toString()
+                        : 'General',
+                };
+
+                return ["Client / {$group}"];
+            }
+
             $area = match (true) {
                 Str::startsWith($uri, 'dashboard-api/v1') => 'Dashboard',
-                Str::startsWith($uri, 'client-api/v1') => 'Client',
-                Str::startsWith($uri, 'api/v1') => 'API v1',
                 default => 'API',
             };
 
