@@ -123,7 +123,7 @@ class PropertyService
 
     /**
      * @param  array<int, string>  $relations
-     * @return array{company: Company, stats: array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int, employees_count: int}, properties: LengthAwarePaginator}
+     * @return array{company: Company, stats: array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int, featured_properties: int, employees_count: int}, properties: LengthAwarePaginator}
      */
     public function companyHome(User $user, array $relations = [], int $limit = 10, bool $onlyMine = false): array
     {

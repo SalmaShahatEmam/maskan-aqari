@@ -49,7 +49,7 @@ class PropertyController extends BaseApiController
         ]);
     }
 
-    public function companyIndex(): mixed
+    public function companyIndex(): JsonResponse
     {
         $company = $this->propertyService->resolveCompany(request()->user());
 
@@ -60,7 +60,28 @@ class PropertyController extends BaseApiController
             ],
         ];
 
-        return parent::index();
+        $models = $this->repository->freshQuery()->search(
+            filters: request()->all(),
+            relations: $this->relations,
+            applyOrder: (bool) request('order', $this->order),
+            page: (bool) request('page', $this->page),
+            limit: (int) request('limit', 10),
+            orderBy: (string) request('orderBy', $this->orderBy),
+            conditions: $this->conditions
+        );
+
+        $paginated = PropertyResource::collection($models)
+            ->additional(['status' => 200])
+            ->response()
+            ->getData(true);
+
+        $paginated['counts'] = $this->repository->getCompanyFilterCounts($company->id);
+
+        return $this->respondWithArray([
+            'status' => 200,
+            'message' => __('Success'),
+            'data' => $paginated,
+        ]);
     }
 
     public function show(Property $property): JsonResponse

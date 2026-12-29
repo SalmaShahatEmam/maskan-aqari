@@ -7,9 +7,14 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 interface PropertyContract extends BaseContract
 {
     /**
-     * @return array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int, employees_count: int}
+     * @return array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int, featured_properties: int, employees_count: int}
      */
     public function getCompanyStats(int $companyId): array;
+
+    /**
+     * @return array{all: int, available_now: int, available_later: int, unavailable: int, featured: int}
+     */
+    public function getCompanyFilterCounts(int $companyId): array;
 
     /**
      * @param  array<int, string>  $relations

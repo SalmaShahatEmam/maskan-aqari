@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Client\AmenityController;
 use App\Http\Controllers\Api\V1\Client\AuthController;
 use App\Http\Controllers\Api\V1\Client\CheckoutController;
 use App\Http\Controllers\Api\V1\Client\CompanyCommissionPlanController;
+use App\Http\Controllers\Api\V1\Client\CompanyProfileController;
 use App\Http\Controllers\Api\V1\Client\EmployeeController;
 use App\Http\Controllers\Api\V1\Client\FaqController;
 use App\Http\Controllers\Api\V1\Client\ItemController;
@@ -42,6 +43,9 @@ Route::middleware(['auth:api'])->group(function () {
 
     Route::get('company/home', [PropertyController::class, 'companyHome']);
     Route::get('company/properties', [PropertyController::class, 'companyIndex']);
+    Route::get('company/profile', [CompanyProfileController::class, 'show']);
+    Route::match(['put', 'patch', 'post'], 'company/profile', [CompanyProfileController::class, 'update']);
+    Route::post('company/documents', [CompanyProfileController::class, 'updateDocuments']);
 
     Route::prefix('company/commission-plans')->controller(CompanyCommissionPlanController::class)->group(function () {
         Route::get('/', 'index');
