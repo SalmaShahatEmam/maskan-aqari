@@ -41,11 +41,7 @@ class Company extends Model implements HasMedia
         'is_active',
     ];
 
-    /**this comment is for testing resons only */
-   protected $casts = [
-        'identity_type' => IdentityTypeEnum::class,
-        'is_active' => 'boolean',
-    ];
+
     protected $casts = [
         'identity_type' => IdentityTypeEnum::class,
         'is_active' => 'boolean',
