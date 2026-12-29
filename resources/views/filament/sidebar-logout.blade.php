@@ -1,9 +1,9 @@
-<div class="border-t border-gray-200 dark:border-white/10 p-3">
+<div class="border-t border-slate-200/80 dark:border-slate-800/80 p-3">
     <form method="POST" action="{{ filament()->getLogoutUrl() }}">
         @csrf
         <button
             type="submit"
-            class="flex w-full items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium text-danger-600 transition hover:bg-danger-50 dark:text-danger-400 dark:hover:bg-danger-500/10"
+            class="flex w-full items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
         >
             <x-filament::icon
                 icon="heroicon-o-arrow-left-on-rectangle"

@@ -51,7 +51,7 @@
                     />
                 </a>
             @else
-                <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; font-size: 1.35rem; font-weight: 700; flex-shrink: 0; letter-spacing: 0.04em;">
+                <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f766e, #115e59); color: #ffffff; font-size: 1.35rem; font-weight: 700; flex-shrink: 0; letter-spacing: 0.04em; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);">
                     {{ $initials ?: 'CO' }}
                 </div>
             @endif
@@ -64,7 +64,7 @@
                     <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $approvalConfig['bg'] }}; color: {{ $approvalConfig['text'] }}; border: 1px solid {{ $approvalConfig['border'] }};">
                         {{ $approvalConfig['label'] }}
                     </span>
-                    <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $record->is_active ? '#eff6ff' : '#f3f4f6' }}; color: {{ $record->is_active ? '#1d4ed8' : '#6b7280' }}; border: 1px solid {{ $record->is_active ? '#bfdbfe' : '#e5e7eb' }};">
+                    <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $record->is_active ? '#f0fdfa' : '#f1f5f9' }}; color: {{ $record->is_active ? '#0f766e' : '#64748b' }}; border: 1px solid {{ $record->is_active ? '#99f6e4' : '#e2e8f0' }};">
                         {{ $record->is_active ? ($isAr ? 'حساب مفعل' : 'Active Account') : ($isAr ? 'حساب غير مفعل' : 'Inactive Account') }}
                     </span>
                 </div>
@@ -108,7 +108,7 @@
             <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
                 {{ $isAr ? 'الموظفون' : 'Employees' }}
             </div>
-            <div class="mt-1 text-2xl font-bold" style="color: #2563eb;">
+            <div class="mt-1 text-2xl font-bold" style="color: #0d9488;">
                 {{ $employeesCount }}
             </div>
         </div>

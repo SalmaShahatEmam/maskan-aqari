@@ -21,7 +21,9 @@ class BrokerResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-briefcase';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?string $navigationGroup = 'accounts';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -130,14 +132,17 @@ class BrokerResource extends Resource
         $isAr = app()->getLocale() === 'ar';
 
         return $table
+            ->searchPlaceholder($isAr ? 'ابحث باسم الوسيط، البريد، أو الجوال...' : 'Search by broker, email, or mobile...')
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->label('#')
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->label($isAr ? 'الاسم' : 'Name')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->weight('semibold'),
                 Tables\Columns\TextColumn::make('display_name')
                     ->label($isAr ? 'الاسم المعروض' : 'Display Name')
                     ->searchable()
@@ -148,6 +153,10 @@ class BrokerResource extends Resource
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('mobile')
                     ->label($isAr ? 'رقم الجوال' : 'Mobile')
+                    ->formatStateUsing(fn (?string $state, Broker $record): string => filled($state)
+                        ? trim(($record->country_code ? $record->country_code . ' ' : '') . $state)
+                        : '—')
+                    ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                     ->searchable(),
                 Tables\Columns\TextColumn::make('public_identity_type')
                     ->label($isAr ? 'الهوية الظاهرة' : 'Public Identity')
@@ -175,6 +184,8 @@ class BrokerResource extends Resource
                 Tables\Columns\TextColumn::make('properties_count')
                     ->label($isAr ? 'العقارات' : 'Properties')
                     ->counts('properties')
+                    ->badge()
+                    ->color(fn ($state): string => ((int) $state) > 0 ? 'primary' : 'gray')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label($isAr ? 'تاريخ الإنشاء' : 'Created At')

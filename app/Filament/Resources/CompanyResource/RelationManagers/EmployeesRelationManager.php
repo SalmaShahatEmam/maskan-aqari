@@ -117,6 +117,7 @@ class EmployeesRelationManager extends RelationManager
                     ->formatStateUsing(fn (?string $state, Employee $record): string => filled($state)
                         ? trim(($record->country_code ? $record->country_code . ' ' : '') . $state)
                         : '—')
+                    ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                     ->searchable()
                     ->copyable(),
                 Tables\Columns\TextColumn::make('whatsapp')
@@ -124,6 +125,7 @@ class EmployeesRelationManager extends RelationManager
                     ->formatStateUsing(fn (?string $state, Employee $record): string => filled($state)
                         ? trim(($record->whatsapp_country_code ? $record->whatsapp_country_code . ' ' : '') . $state)
                         : '—')
+                    ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('role_slug')
                     ->label($isAr ? 'الدور' : 'Role')

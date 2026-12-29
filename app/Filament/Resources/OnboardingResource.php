@@ -18,9 +18,11 @@ class OnboardingResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-sparkles';
 
+    protected static ?string $navigationGroup = 'content';
+
     protected static ?string $slug = 'onboarding-screens';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 1;
 
     public static function getNavigationLabel(): string
     {

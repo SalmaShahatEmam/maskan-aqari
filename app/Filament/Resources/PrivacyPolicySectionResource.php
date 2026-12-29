@@ -16,7 +16,9 @@ class PrivacyPolicySectionResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-shield-check';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?string $navigationGroup = 'content';
+
+    protected static ?int $navigationSort = 3;
 
     public static function getNavigationLabel(): string
     {

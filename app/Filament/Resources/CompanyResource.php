@@ -7,6 +7,7 @@ use App\Enum\ProviderApprovalStatusEnum;
 use App\Enum\UserStatusEnum;
 use App\Filament\Resources\CompanyResource\Pages;
 use App\Filament\Resources\CompanyResource\RelationManagers;
+use App\Filament\Support\MaskanAvatarProvider;
 use App\Models\Company;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -25,7 +26,9 @@ class CompanyResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $navigationGroup = 'accounts';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -86,6 +89,7 @@ class CompanyResource extends Resource
                             ->state(fn (Company $record): ?string => filled($record->mobile)
                                 ? trim(($record->country_code ? $record->country_code . ' ' : '') . $record->mobile)
                                 : null)
+                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                             ->copyable()
                             ->placeholder('—'),
 
@@ -95,6 +99,7 @@ class CompanyResource extends Resource
                             ->state(fn (Company $record): ?string => filled($record->whatsapp)
                                 ? trim(($record->whatsapp_country_code ? $record->whatsapp_country_code . ' ' : '') . $record->whatsapp)
                                 : null)
+                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                             ->url(function (Company $record): ?string {
                                 if (blank($record->whatsapp)) {
                                     return null;
@@ -169,6 +174,7 @@ class CompanyResource extends Resource
                         Infolists\Components\TextEntry::make('owner.mobile')
                             ->label($isAr ? 'جوال المالك' : 'Owner Mobile')
                             ->icon('heroicon-m-phone')
+                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                             ->copyable()
                             ->placeholder('—'),
 
@@ -339,13 +345,15 @@ class CompanyResource extends Resource
 
         return $table
             ->recordUrl(fn (Company $record): string => self::getUrl('view', ['record' => $record]))
+            ->searchPlaceholder($isAr ? 'ابحث باسم الشركة، البريد، أو الجوال...' : 'Search by company, email, or mobile...')
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->label('#')
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\ImageColumn::make('logo_url')
                     ->label($isAr ? 'الشعار' : 'Logo')
-                    ->state(fn (Company $record): ?string => $record->logo_url)
+                    ->state(fn (Company $record): string => $record->logo_url ?: MaskanAvatarProvider::monogramDataUri($record->name))
                     ->circular()
                     ->size(40),
                 Tables\Columns\TextColumn::make('name')
@@ -359,6 +367,7 @@ class CompanyResource extends Resource
                     ->formatStateUsing(fn (?string $state, Company $record): string => filled($state)
                         ? trim(($record->country_code ? $record->country_code . ' ' : '') . $state)
                         : '—')
+                    ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                     ->searchable(),
                 Tables\Columns\TextColumn::make('approval_status')
                     ->label($isAr ? 'حالة الموافقة' : 'Approval')
@@ -377,12 +386,12 @@ class CompanyResource extends Resource
                 Tables\Columns\TextColumn::make('company_employees_count')
                     ->label($isAr ? 'الموظفون' : 'Employees')
                     ->badge()
-                    ->color('info')
+                    ->color(fn ($state): string => ((int) $state) > 0 ? 'info' : 'gray')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('published_properties_count')
                     ->label($isAr ? 'العقارات' : 'Properties')
                     ->badge()
-                    ->color('primary')
+                    ->color(fn ($state): string => ((int) $state) > 0 ? 'primary' : 'gray')
                     ->url(fn (Company $record): string => PropertyResource::getUrl('index', [
                         'tableFilters' => [
                             'company' => ['value' => $record->getKey()],

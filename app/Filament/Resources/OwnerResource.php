@@ -20,7 +20,9 @@ class OwnerResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?string $navigationGroup = 'accounts';
+
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -116,20 +118,27 @@ class OwnerResource extends Resource
         $isAr = app()->getLocale() === 'ar';
 
         return $table
+            ->searchPlaceholder($isAr ? 'ابحث باسم المالك، البريد، أو الجوال...' : 'Search by owner, email, or mobile...')
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->label('#')
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->label($isAr ? 'الاسم' : 'Name')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->weight('semibold'),
                 Tables\Columns\TextColumn::make('user.email')
                     ->label($isAr ? 'حساب المستخدم' : 'User Email')
                     ->searchable()
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('mobile')
                     ->label($isAr ? 'رقم الجوال' : 'Mobile')
+                    ->formatStateUsing(fn (?string $state, Owner $record): string => filled($state)
+                        ? trim(($record->country_code ? $record->country_code . ' ' : '') . $state)
+                        : '—')
+                    ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                     ->searchable(),
                 Tables\Columns\TextColumn::make('identity_type')
                     ->label($isAr ? 'نوع الهوية' : 'Identity')
@@ -157,6 +166,8 @@ class OwnerResource extends Resource
                 Tables\Columns\TextColumn::make('properties_count')
                     ->label($isAr ? 'العقارات' : 'Properties')
                     ->counts('properties')
+                    ->badge()
+                    ->color(fn ($state): string => ((int) $state) > 0 ? 'primary' : 'gray')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label($isAr ? 'تاريخ الإنشاء' : 'Created At')

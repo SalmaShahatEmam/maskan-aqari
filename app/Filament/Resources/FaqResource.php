@@ -16,7 +16,9 @@ class FaqResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-question-mark-circle';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?string $navigationGroup = 'content';
+
+    protected static ?int $navigationSort = 2;
 
     public static function getNavigationLabel(): string
     {

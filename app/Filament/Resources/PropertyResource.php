@@ -26,7 +26,9 @@ class PropertyResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?string $navigationGroup = 'properties';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -231,9 +233,11 @@ class PropertyResource extends Resource
         $isAr = app()->getLocale() === 'ar';
 
         return $table
+            ->searchPlaceholder($isAr ? 'ابحث بعنوان العقار أو الحي...' : 'Search by property title or district...')
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->label('#')
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('title')
                     ->label($isAr ? 'العنوان' : 'Title')

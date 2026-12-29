@@ -21,7 +21,9 @@ class UserResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-users';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $navigationGroup = 'accounts';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -121,7 +123,10 @@ class UserResource extends Resource
 
     public static function table(Table $table): Table
     {
+        $isAr = app()->getLocale() === 'ar';
+
         return $table
+            ->searchPlaceholder($isAr ? 'ابحث بالاسم، البريد، أو الجوال...' : 'Search by name, email, or mobile...')
             ->modifyQueryUsing(function (Builder $query): Builder {
                 return $query->where(function (Builder $q): void {
                     $q->whereNull('users.email')
@@ -137,6 +142,7 @@ class UserResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->label(__('filament.users.fields.id'))
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->label(__('filament.users.fields.name'))
@@ -168,6 +174,10 @@ class UserResource extends Resource
                     ->tooltip(fn (User $record): ?string => $record->email),
                 Tables\Columns\TextColumn::make('mobile')
                     ->label(__('filament.users.fields.mobile'))
+                    ->formatStateUsing(fn (?string $state, User $record): string => filled($state)
+                        ? trim(($record->country_code ? $record->country_code . ' ' : '') . $state)
+                        : '—')
+                    ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('type')

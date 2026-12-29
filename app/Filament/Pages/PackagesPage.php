@@ -8,9 +8,11 @@ class PackagesPage extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-archive-box';
 
+    protected static ?string $navigationGroup = 'properties';
+
     protected static ?string $slug = 'packages';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 2;
 
     protected static string $view = 'filament.pages.placeholder';
 

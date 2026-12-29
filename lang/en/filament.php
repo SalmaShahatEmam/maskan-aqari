@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'nav_groups' => [
+        'accounts' => 'Accounts',
+        'properties' => 'Properties & Plans',
+        'content' => 'Content & Settings',
+    ],
     'nav' => [
         'home' => 'Home',
         'users' => 'Users',

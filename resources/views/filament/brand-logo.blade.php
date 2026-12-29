@@ -1,0 +1,26 @@
+@php
+    $isAr = app()->getLocale() === 'ar';
+@endphp
+
+<div class="maskan-brand inline-flex items-center gap-2.5 select-none">
+    <span
+        class="maskan-brand-mark inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm"
+        style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);"
+        aria-hidden="true"
+    >
+        <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3.5 11.25L12 4L20.5 11.25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6.25 10.25V19.25H17.75V10.25" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 19.25V14.25C10 13.7 10.45 13.25 11 13.25H13C13.55 13.25 14 13.7 14 14.25V19.25" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    </span>
+
+    <span class="flex flex-col leading-none">
+        <span class="text-base font-bold tracking-tight text-slate-900 dark:text-white" style="letter-spacing: 0.04em;">
+            MASKAN
+        </span>
+        <span class="mt-0.5 text-[10px] font-medium text-teal-700 dark:text-teal-400">
+            {{ $isAr ? 'إدارة العقارات' : 'Real Estate' }}
+        </span>
+    </span>
+</div>
