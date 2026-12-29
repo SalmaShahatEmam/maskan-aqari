@@ -281,6 +281,20 @@ class PropertyResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('company')
+                    ->label($isAr ? 'الشركة' : 'Company')
+                    ->options(fn (): array => Company::query()->orderBy('name')->pluck('name', 'id')->all())
+                    ->searchable()
+                    ->preload()
+                    ->query(function (Builder $query, array $data): Builder {
+                        if (blank($data['value'] ?? null)) {
+                            return $query;
+                        }
+
+                        return $query
+                            ->whereIn('publisher_type', [Company::class, 'Company'])
+                            ->where('publisher_id', $data['value']);
+                    }),
                 Tables\Filters\SelectFilter::make('property_type')
                     ->label($isAr ? 'نوع العقار' : 'Property Type')
                     ->options(self::propertyTypeOptions()),

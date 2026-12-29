@@ -180,6 +180,12 @@ class Company extends Model implements HasMedia
         return $this->morphMany(Property::class, 'publisher');
     }
 
+    public function publishedProperties(): HasMany
+    {
+        return $this->hasMany(Property::class, 'publisher_id')
+            ->whereIn('publisher_type', [self::class, 'Company']);
+    }
+
     public function commissionPlans(): HasMany
     {
         return $this->hasMany(CompanyCommissionPlan::class, 'company_id');
