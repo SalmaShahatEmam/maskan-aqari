@@ -37,6 +37,26 @@ SVG;
         return 'data:image/svg+xml;base64,' . base64_encode($svg);
     }
 
+    public static function propertyPlaceholderDataUri(): string
+    {
+        $svg = <<<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF4FF" />
+      <stop offset="100%" stop-color="#DCE9FF" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="90" rx="12" fill="url(#bg)" />
+  <path d="M34 48L60 27L86 48" stroke="#2563EB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <path d="M43 44V66H77V44" stroke="#004AC6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <path d="M54 66V54H66V66" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</svg>
+SVG;
+
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
     private static function extractInitials(?string $name): string
     {
         $clean = trim((string) $name);

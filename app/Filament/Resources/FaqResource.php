@@ -41,31 +41,55 @@ class FaqResource extends Resource
 
         return $form
             ->schema([
-                Forms\Components\Section::make($isAr ? 'بيانات السؤال' : 'FAQ Details')
-                    ->columns(2)
+                Forms\Components\Tabs::make('faq_tabs')
+                    ->columnSpanFull()
+                    ->tabs([
+                        Forms\Components\Tabs\Tab::make($isAr ? 'العربية' : 'Arabic')
+                            ->icon('heroicon-o-language')
+                            ->schema([
+                                Forms\Components\TextInput::make('question.ar')
+                                    ->label($isAr ? 'السؤال (عربي)' : 'Question (Arabic)')
+                                    ->required()
+                                    ->maxLength(500),
+                                Forms\Components\Textarea::make('answer.ar')
+                                    ->label($isAr ? 'الإجابة (عربي)' : 'Answer (Arabic)')
+                                    ->required()
+                                    ->rows(4)
+                                    ->maxLength(5000),
+                            ]),
+                        Forms\Components\Tabs\Tab::make('English')
+                            ->icon('heroicon-o-globe-alt')
+                            ->schema([
+                                Forms\Components\TextInput::make('question.en')
+                                    ->label($isAr ? 'السؤال (إنجليزي)' : 'Question (English)')
+                                    ->required()
+                                    ->maxLength(500),
+                                Forms\Components\Textarea::make('answer.en')
+                                    ->label($isAr ? 'الإجابة (إنجليزي)' : 'Answer (English)')
+                                    ->required()
+                                    ->rows(4)
+                                    ->maxLength(5000),
+                            ]),
+                    ]),
+
+                Forms\Components\Section::make($isAr ? 'إعدادات العرض' : 'Display Settings')
+                    ->columns(['default' => 1, 'sm' => 3])
                     ->schema([
-                        Forms\Components\TextInput::make('question.ar')
-                            ->label($isAr ? 'السؤال (عربي)' : 'Question (Arabic)')
-                            ->required()
-                            ->maxLength(500),
-                        Forms\Components\TextInput::make('question.en')
-                            ->label($isAr ? 'السؤال (إنجليزي)' : 'Question (English)')
-                            ->required()
-                            ->maxLength(500),
-                        Forms\Components\Textarea::make('answer.ar')
-                            ->label($isAr ? 'الإجابة (عربي)' : 'Answer (Arabic)')
-                            ->required()
-                            ->rows(4)
-                            ->maxLength(5000),
-                        Forms\Components\Textarea::make('answer.en')
-                            ->label($isAr ? 'الإجابة (إنجليزي)' : 'Answer (English)')
-                            ->required()
-                            ->rows(4)
-                            ->maxLength(5000),
-                        Forms\Components\TextInput::make('icon')
+                        Forms\Components\Select::make('icon')
                             ->label($isAr ? 'الأيقونة (اختياري)' : 'Icon (optional)')
-                            ->placeholder('home_plus, edit, refresh, shield, building')
-                            ->maxLength(100),
+                            ->options([
+                                'home_plus' => $isAr ? 'إضافة عقار (home_plus)' : 'Home Plus',
+                                'edit' => $isAr ? 'تعديل (edit)' : 'Edit',
+                                'refresh' => $isAr ? 'تحديث (refresh)' : 'Refresh',
+                                'shield' => $isAr ? 'حماية / أمان (shield)' : 'Shield',
+                                'building' => $isAr ? 'عقار / مبنى (building)' : 'Building',
+                                'credit_card' => $isAr ? 'الدفع (credit_card)' : 'Credit Card',
+                                'users' => $isAr ? 'حساب / مستخدم (users)' : 'Users',
+                                'help' => $isAr ? 'مساعدة (help)' : 'Help',
+                            ])
+                            ->searchable()
+                            ->nullable()
+                            ->native(false),
                         Forms\Components\TextInput::make('sort_order')
                             ->label($isAr ? 'الترتيب' : 'Sort Order')
                             ->numeric()
@@ -84,28 +108,31 @@ class FaqResource extends Resource
         $isAr = app()->getLocale() === 'ar';
 
         return $table
+            ->description($isAr ? 'اسحب الصفوف لإعادة ترتيب ظهور الأسئلة في التطبيق.' : 'Drag and drop rows to reorder FAQs in the app.')
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->label('#')
+                    ->color('gray')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('question_ar')
-                    ->label($isAr ? 'السؤال (عربي)' : 'Question (AR)')
-                    ->state(fn (Faq $record): ?string => $record->getTranslation('question', 'ar', false))
-                    ->searchable(query: fn ($query, string $search) => $query->where('question->ar', 'LIKE', "%{$search}%"))
-                    ->limit(50)
+                Tables\Columns\TextColumn::make('question_display')
+                    ->label($isAr ? 'السؤال والإجابة' : 'Question & Answer')
+                    ->state(fn (Faq $record): ?string => $record->getTranslation('question', $isAr ? 'ar' : 'en', false))
+                    ->description(fn (Faq $record): ?string => str((string) $record->getTranslation('answer', $isAr ? 'ar' : 'en', false))->limit(75)->toString())
+                    ->searchable(query: fn ($query, string $search) => $query
+                        ->where('question->ar', 'LIKE', "%{$search}%")
+                        ->orWhere('question->en', 'LIKE', "%{$search}%"))
+                    ->weight('semibold')
                     ->wrap(),
-                Tables\Columns\TextColumn::make('question_en')
-                    ->label($isAr ? 'السؤال (إنجليزي)' : 'Question (EN)')
-                    ->state(fn (Faq $record): ?string => $record->getTranslation('question', 'en', false))
-                    ->searchable(query: fn ($query, string $search) => $query->where('question->en', 'LIKE', "%{$search}%"))
-                    ->limit(50)
-                    ->wrap()
-                    ->toggleable(),
                 Tables\Columns\TextColumn::make('icon')
                     ->label($isAr ? 'الأيقونة' : 'Icon')
+                    ->badge()
+                    ->color('info')
+                    ->placeholder('—')
                     ->toggleable(),
                 Tables\Columns\TextColumn::make('sort_order')
                     ->label($isAr ? 'الترتيب' : 'Order')
+                    ->badge()
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label($isAr ? 'مفعل' : 'Active')

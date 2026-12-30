@@ -5,9 +5,13 @@ namespace App\Filament\Resources;
 use App\Enum\IdentityTypeEnum;
 use App\Enum\ProviderApprovalStatusEnum;
 use App\Filament\Resources\OwnerResource\Pages;
+use App\Filament\Resources\OwnerResource\RelationManagers;
 use App\Models\Owner;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Infolists;
+use Filament\Infolists\Infolist;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -18,7 +22,7 @@ class OwnerResource extends Resource
 {
     protected static ?string $model = Owner::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-home-modern';
+    protected static ?string $navigationIcon = 'heroicon-o-identification';
 
     protected static ?string $navigationGroup = 'accounts';
 
@@ -41,6 +45,57 @@ class OwnerResource extends Resource
         return app()->getLocale() === 'ar' ? 'الملاك' : 'Owners';
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Owner::query()->where('approval_status', ProviderApprovalStatusEnum::REVIEW)->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email', 'mobile'];
+    }
+
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        $isAr = app()->getLocale() === 'ar';
+
+        return $infolist
+            ->schema([
+                Infolists\Components\Section::make()
+                    ->schema([
+                        Infolists\Components\ViewEntry::make('profile_overview')
+                            ->hiddenLabel()
+                            ->view('filament.owners.profile-overview'),
+                    ]),
+
+                Infolists\Components\Section::make($isAr ? 'بيانات التواصل والهوية' : 'Contact & Identity Details')
+                    ->icon('heroicon-o-identification')
+                    ->schema([
+                        Infolists\Components\ViewEntry::make('contact_details')
+                            ->hiddenLabel()
+                            ->view('filament.owners.contact-details'),
+                    ]),
+
+                Infolists\Components\Section::make($isAr ? 'مستندات الهوية' : 'Identity Documents')
+                    ->description($isAr
+                        ? 'اضغط على أي مستند لفتحه بالحجم الكامل في نافذة جديدة.'
+                        : 'Click any document to open it full size in a new tab.')
+                    ->icon('heroicon-o-document-check')
+                    ->schema([
+                        Infolists\Components\ViewEntry::make('documents_gallery')
+                            ->hiddenLabel()
+                            ->view('filament.owners.documents-gallery'),
+                    ]),
+            ]);
+    }
+
     public static function form(Form $form): Form
     {
         $isAr = app()->getLocale() === 'ar';
@@ -48,12 +103,13 @@ class OwnerResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Section::make($isAr ? 'بيانات المالك' : 'Owner Details')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'md' => 2])
                     ->schema([
                         Forms\Components\Select::make('user_id')
                             ->label($isAr ? 'حساب المستخدم' : 'User Account')
                             ->relationship('user', 'email')
-                            ->searchable()
+                            ->getOptionLabelFromRecordUsing(fn ($record): string => trim(($record->name ? $record->name . ' — ' : '') . $record->email))
+                            ->searchable(['name', 'email'])
                             ->preload()
                             ->required(),
                         Forms\Components\TextInput::make('name')
@@ -89,7 +145,7 @@ class OwnerResource extends Resource
                     ]),
 
                 Forms\Components\Section::make($isAr ? 'الهوية والحالة' : 'Identity & Status')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'md' => 3])
                     ->schema([
                         Forms\Components\Select::make('identity_type')
                             ->label($isAr ? 'نوع الهوية' : 'Identity Type')
@@ -118,6 +174,7 @@ class OwnerResource extends Resource
         $isAr = app()->getLocale() === 'ar';
 
         return $table
+            ->recordUrl(fn (Owner $record): string => self::getUrl('view', ['record' => $record]))
             ->searchPlaceholder($isAr ? 'ابحث باسم المالك، البريد، أو الجوال...' : 'Search by owner, email, or mobile...')
             ->columns([
                 Tables\Columns\TextColumn::make('id')
@@ -128,11 +185,8 @@ class OwnerResource extends Resource
                     ->label($isAr ? 'الاسم' : 'Name')
                     ->searchable()
                     ->sortable()
-                    ->weight('semibold'),
-                Tables\Columns\TextColumn::make('user.email')
-                    ->label($isAr ? 'حساب المستخدم' : 'User Email')
-                    ->searchable()
-                    ->toggleable(),
+                    ->weight('semibold')
+                    ->description(fn (Owner $record): ?string => $record->user?->email),
                 Tables\Columns\TextColumn::make('mobile')
                     ->label($isAr ? 'رقم الجوال' : 'Mobile')
                     ->formatStateUsing(fn (?string $state, Owner $record): string => filled($state)
@@ -143,6 +197,7 @@ class OwnerResource extends Resource
                 Tables\Columns\TextColumn::make('identity_type')
                     ->label($isAr ? 'نوع الهوية' : 'Identity')
                     ->badge()
+                    ->color('info')
                     ->formatStateUsing(fn ($state) => match ($state instanceof IdentityTypeEnum ? $state->value : $state) {
                         IdentityTypeEnum::NATIONAL_ID->value => $isAr ? 'رقم قومي' : 'National ID',
                         IdentityTypeEnum::PASSPORT->value => $isAr ? 'جواز سفر' : 'Passport',
@@ -168,6 +223,11 @@ class OwnerResource extends Resource
                     ->counts('properties')
                     ->badge()
                     ->color(fn ($state): string => ((int) $state) > 0 ? 'primary' : 'gray')
+                    ->url(fn (Owner $record): string => PropertyResource::getUrl('index', [
+                        'tableFilters' => [
+                            'publisher_type' => ['value' => 'Owner'],
+                        ],
+                    ]))
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label($isAr ? 'تاريخ الإنشاء' : 'Created At')
@@ -184,22 +244,40 @@ class OwnerResource extends Resource
                 Tables\Filters\TrashedFilter::make(),
             ])
             ->actions([
-                Tables\Actions\Action::make('approve')
-                    ->label($isAr ? 'موافقة' : 'Approve')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->visible(fn (Owner $record): bool => $record->approval_status !== ProviderApprovalStatusEnum::ACCEPTED)
-                    ->action(fn (Owner $record) => $record->update(['approval_status' => ProviderApprovalStatusEnum::ACCEPTED])),
-                Tables\Actions\Action::make('reject')
-                    ->label($isAr ? 'رفض' : 'Reject')
-                    ->icon('heroicon-o-x-circle')
-                    ->color('danger')
-                    ->requiresConfirmation()
-                    ->visible(fn (Owner $record): bool => $record->approval_status !== ProviderApprovalStatusEnum::REJECTED)
-                    ->action(fn (Owner $record) => $record->update(['approval_status' => ProviderApprovalStatusEnum::REJECTED])),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-                Tables\Actions\RestoreAction::make(),
+                Tables\Actions\ViewAction::make()
+                    ->label($isAr ? 'عرض' : 'View'),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('approve')
+                        ->label($isAr ? 'موافقة' : 'Approve')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->visible(fn (Owner $record): bool => $record->approval_status !== ProviderApprovalStatusEnum::ACCEPTED)
+                        ->action(function (Owner $record) use ($isAr): void {
+                            $record->update(['approval_status' => ProviderApprovalStatusEnum::ACCEPTED]);
+
+                            Notification::make()
+                                ->title($isAr ? 'تمت الموافقة على المالك بنجاح' : 'Owner approved successfully')
+                                ->success()
+                                ->send();
+                        }),
+                    Tables\Actions\Action::make('reject')
+                        ->label($isAr ? 'رفض' : 'Reject')
+                        ->icon('heroicon-o-x-circle')
+                        ->color('danger')
+                        ->requiresConfirmation()
+                        ->visible(fn (Owner $record): bool => $record->approval_status !== ProviderApprovalStatusEnum::REJECTED)
+                        ->action(function (Owner $record) use ($isAr): void {
+                            $record->update(['approval_status' => ProviderApprovalStatusEnum::REJECTED]);
+
+                            Notification::make()
+                                ->title($isAr ? 'تم رفض المالك' : 'Owner rejected')
+                                ->danger()
+                                ->send();
+                        }),
+                    Tables\Actions\EditAction::make(),
+                    Tables\Actions\DeleteAction::make(),
+                    Tables\Actions\RestoreAction::make(),
+                ]),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
@@ -210,10 +288,18 @@ class OwnerResource extends Resource
             ->defaultSort('id', 'desc');
     }
 
+    public static function getRelations(): array
+    {
+        return [
+            RelationManagers\PropertiesRelationManager::class,
+        ];
+    }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['user'])
+            ->with(['user', 'media'])
+            ->withCount('properties')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
@@ -224,6 +310,7 @@ class OwnerResource extends Resource
         return [
             'index' => Pages\ListOwners::route('/'),
             'create' => Pages\CreateOwner::route('/create'),
+            'view' => Pages\ViewOwner::route('/{record}'),
             'edit' => Pages\EditOwner::route('/{record}/edit'),
         ];
     }

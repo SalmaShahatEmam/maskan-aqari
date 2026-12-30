@@ -14,6 +14,7 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -42,9 +43,36 @@ class BrokerResource extends Resource
         return app()->getLocale() === 'ar' ? 'وسيط عقاري' : 'Broker';
     }
 
+    /**
+     * @var array<int, string>
+     */
+    public const MEDIA_COLLECTIONS = [
+        'public_logo',
+        'identity_front',
+        'identity_back',
+        'passport',
+    ];
+
     public static function getPluralModelLabel(): string
     {
         return __('filament.nav.brokers');
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Broker::query()->where('approval_status', ProviderApprovalStatusEnum::REVIEW)->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'display_name', 'email', 'mobile'];
     }
 
     public static function infolist(Infolist $infolist): Infolist
@@ -78,7 +106,7 @@ class BrokerResource extends Resource
                             ->visible(fn (Broker $record): bool => filled($record->user_id))
                             ->url(fn (Broker $record): string => UserResource::getUrl('view', ['record' => $record->user_id])),
                     ])
-                    ->columns(4)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
                     ->schema([
                         Infolists\Components\TextEntry::make('user.name')
                             ->label($isAr ? 'اسم الحساب' : 'Account Name')
@@ -134,12 +162,13 @@ class BrokerResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Section::make($isAr ? 'بيانات الوسيط' : 'Broker Details')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'md' => 2])
                     ->schema([
                         Forms\Components\Select::make('user_id')
                             ->label($isAr ? 'حساب المستخدم' : 'User Account')
                             ->relationship('user', 'email')
-                            ->searchable()
+                            ->getOptionLabelFromRecordUsing(fn ($record): string => trim(($record->name ? $record->name . ' — ' : '') . $record->email))
+                            ->searchable(['name', 'email'])
                             ->preload()
                             ->required(),
                         Forms\Components\TextInput::make('name')
@@ -175,7 +204,7 @@ class BrokerResource extends Resource
                     ]),
 
                 Forms\Components\Section::make($isAr ? 'الهوية العامة والحالة' : 'Public Identity & Status')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'md' => 2])
                     ->schema([
                         Forms\Components\Select::make('identity_type')
                             ->label($isAr ? 'نوع الهوية' : 'Identity Type')
@@ -197,6 +226,8 @@ class BrokerResource extends Resource
                         Forms\Components\TextInput::make('display_name')
                             ->label($isAr ? 'الاسم المعروض' : 'Display Name')
                             ->nullable()
+                            ->required(fn (Forms\Get $get): bool => $get('public_identity_type') === PublicIdentityTypeEnum::BRAND->value)
+                            ->helperText($isAr ? 'يستخدم كاسم العلامة التجارية عند اختيار "علامة تجارية".' : 'Used as the brand name when Public Identity is set to Brand.')
                             ->maxLength(190),
                         Forms\Components\Select::make('approval_status')
                             ->label($isAr ? 'حالة الموافقة' : 'Approval Status')
@@ -208,6 +239,40 @@ class BrokerResource extends Resource
                             ->label($isAr ? 'مفعل' : 'Active')
                             ->default(true)
                             ->inline(false),
+                    ]),
+
+                Forms\Components\Section::make($isAr ? 'الصور والمستندات الرسمية' : 'Images & Official Documents')
+                    ->description($isAr
+                        ? 'ارفع الملفات الجديدة لاستبدال الملفات الحالية داخل مكتبة الوسائط.'
+                        : 'Upload files to add or replace existing broker documents in Media Library.')
+                    ->columns(['default' => 1, 'md' => 2])
+                    ->collapsible()
+                    ->schema([
+                        Forms\Components\Placeholder::make('existing_documents')
+                            ->label($isAr ? 'المستندات المرفقة حالياً' : 'Currently Uploaded Documents')
+                            ->visible(fn (?Broker $record): bool => $record !== null && $record->media->isNotEmpty())
+                            ->content(fn (?Broker $record) => $record ? view('filament.brokers.documents-gallery', ['getRecord' => fn () => $record]) : null)
+                            ->columnSpanFull(),
+                        Forms\Components\FileUpload::make('public_logo')
+                            ->label($isAr ? 'الشعار العام' : 'Public Logo')
+                            ->image()
+                            ->maxSize(5120)
+                            ->storeFiles(false),
+                        Forms\Components\FileUpload::make('identity_front')
+                            ->label($isAr ? 'بطاقة الهوية (أمام)' : 'National ID (Front)')
+                            ->acceptedFileTypes(['image/*', 'application/pdf'])
+                            ->maxSize(5120)
+                            ->storeFiles(false),
+                        Forms\Components\FileUpload::make('identity_back')
+                            ->label($isAr ? 'بطاقة الهوية (خلف)' : 'National ID (Back)')
+                            ->acceptedFileTypes(['image/*', 'application/pdf'])
+                            ->maxSize(5120)
+                            ->storeFiles(false),
+                        Forms\Components\FileUpload::make('passport')
+                            ->label($isAr ? 'جواز السفر' : 'Passport')
+                            ->acceptedFileTypes(['image/*', 'application/pdf'])
+                            ->maxSize(5120)
+                            ->storeFiles(false),
                     ]),
             ]);
     }
@@ -307,14 +372,28 @@ class BrokerResource extends Resource
                         ->icon('heroicon-o-check-circle')
                         ->color('success')
                         ->visible(fn (Broker $record): bool => $record->approval_status !== ProviderApprovalStatusEnum::ACCEPTED)
-                        ->action(fn (Broker $record) => $record->update(['approval_status' => ProviderApprovalStatusEnum::ACCEPTED])),
+                        ->action(function (Broker $record) use ($isAr): void {
+                            $record->update(['approval_status' => ProviderApprovalStatusEnum::ACCEPTED]);
+
+                            Notification::make()
+                                ->title($isAr ? 'تمت الموافقة على الوسيط بنجاح' : 'Broker approved successfully')
+                                ->success()
+                                ->send();
+                        }),
                     Tables\Actions\Action::make('reject')
                         ->label($isAr ? 'رفض' : 'Reject')
                         ->icon('heroicon-o-x-circle')
                         ->color('danger')
                         ->requiresConfirmation()
                         ->visible(fn (Broker $record): bool => $record->approval_status !== ProviderApprovalStatusEnum::REJECTED)
-                        ->action(fn (Broker $record) => $record->update(['approval_status' => ProviderApprovalStatusEnum::REJECTED])),
+                        ->action(function (Broker $record) use ($isAr): void {
+                            $record->update(['approval_status' => ProviderApprovalStatusEnum::REJECTED]);
+
+                            Notification::make()
+                                ->title($isAr ? 'تم رفض الوسيط' : 'Broker rejected')
+                                ->danger()
+                                ->send();
+                        }),
                     Tables\Actions\EditAction::make(),
                     Tables\Actions\DeleteAction::make(),
                     Tables\Actions\RestoreAction::make(),
@@ -354,30 +433,6 @@ class BrokerResource extends Resource
             'view' => Pages\ViewBroker::route('/{record}'),
             'edit' => Pages\EditBroker::route('/{record}/edit'),
         ];
-    }
-
-    private static function identityTypeLabel(mixed $state): string
-    {
-        $isAr = app()->getLocale() === 'ar';
-        $value = $state instanceof IdentityTypeEnum ? $state->value : (string) $state;
-
-        return match ($value) {
-            IdentityTypeEnum::NATIONAL_ID->value => $isAr ? 'بطاقة رقم قومي' : 'National ID',
-            IdentityTypeEnum::PASSPORT->value => $isAr ? 'جواز سفر' : 'Passport',
-            default => $value ?: ($isAr ? 'غير محدد' : 'Not specified'),
-        };
-    }
-
-    private static function publicIdentityLabel(mixed $state): string
-    {
-        $isAr = app()->getLocale() === 'ar';
-        $value = $state instanceof PublicIdentityTypeEnum ? $state->value : (string) $state;
-
-        return match ($value) {
-            PublicIdentityTypeEnum::REAL->value => $isAr ? 'الاسم الحقيقي' : 'Real Name',
-            PublicIdentityTypeEnum::BRAND->value => $isAr ? 'علامة تجارية' : 'Brand',
-            default => $value ?: '—',
-        };
     }
 
     /**

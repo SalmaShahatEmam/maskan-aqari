@@ -21,6 +21,16 @@ class PackagesPage extends Page
         return __('filament.nav.packages');
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        return app()->getLocale() === 'ar' ? 'قريباً' : 'Soon';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
     public function getTitle(): string
     {
         return __('filament.nav.packages');

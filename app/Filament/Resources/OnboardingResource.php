@@ -10,7 +10,6 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\HtmlString;
 
 class OnboardingResource extends Resource
 {
@@ -45,53 +44,81 @@ class OnboardingResource extends Resource
 
         return $form
             ->schema([
-                Forms\Components\Section::make($isAr ? 'بيانات شاشة الترحيب' : 'Onboarding Screen Details')
-                    ->columns(2)
+                Forms\Components\Grid::make(['default' => 1, 'lg' => 3])
                     ->schema([
-                        Forms\Components\TextInput::make('title.ar')
-                            ->label($isAr ? 'العنوان (عربي)' : 'Title (Arabic)')
-                            ->required()
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('title.en')
-                            ->label($isAr ? 'العنوان (إنجليزي)' : 'Title (English)')
-                            ->required()
-                            ->maxLength(255),
-                        Forms\Components\Textarea::make('description.ar')
-                            ->label($isAr ? 'الوصف (عربي)' : 'Description (Arabic)')
-                            ->required()
-                            ->rows(4)
-                            ->maxLength(2000),
-                        Forms\Components\Textarea::make('description.en')
-                            ->label($isAr ? 'الوصف (إنجليزي)' : 'Description (English)')
-                            ->required()
-                            ->rows(4)
-                            ->maxLength(2000),
-                        Forms\Components\Placeholder::make('current_image')
-                            ->label($isAr ? 'الصورة الحالية' : 'Current Image')
-                            ->visible(fn (?Onboarding $record): bool => filled($record?->image_url))
-                            ->content(fn (?Onboarding $record): HtmlString => new HtmlString(
-                                '<img src="' . e((string) $record?->image_url) . '" alt="Onboarding" class="h-32 rounded-lg border object-cover" />'
-                            ))
-                            ->columnSpanFull(),
-                        Forms\Components\FileUpload::make('image')
-                            ->label($isAr ? 'الصورة' : 'Image')
-                            ->image()
-                            ->maxSize(4096)
-                            ->storeFiles(false)
-                            ->required(fn (string $operation): bool => $operation === 'create')
-                            ->helperText($isAr
-                                ? 'سيتم حفظ الصورة داخل مكتبة الوسائط (media).'
-                                : 'The image will be saved in Spatie Media Library (media).')
-                            ->columnSpanFull(),
-                        Forms\Components\TextInput::make('sort_order')
-                            ->label($isAr ? 'الترتيب' : 'Sort Order')
-                            ->numeric()
-                            ->default(0)
-                            ->minValue(0),
-                        Forms\Components\Toggle::make('is_active')
-                            ->label($isAr ? 'مفعل' : 'Active')
-                            ->default(true)
-                            ->inline(false),
+                        Forms\Components\Group::make()
+                            ->columnSpan(['default' => 1, 'lg' => 2])
+                            ->schema([
+                                Forms\Components\Tabs::make('locale_tabs')
+                                    ->tabs([
+                                        Forms\Components\Tabs\Tab::make($isAr ? 'العربية' : 'Arabic')
+                                            ->icon('heroicon-o-language')
+                                            ->schema([
+                                                Forms\Components\TextInput::make('title.ar')
+                                                    ->label($isAr ? 'العنوان (عربي)' : 'Title (Arabic)')
+                                                    ->live(onBlur: true)
+                                                    ->required()
+                                                    ->maxLength(255),
+                                                Forms\Components\Textarea::make('description.ar')
+                                                    ->label($isAr ? 'الوصف (عربي)' : 'Description (Arabic)')
+                                                    ->live(onBlur: true)
+                                                    ->required()
+                                                    ->rows(4)
+                                                    ->maxLength(2000),
+                                            ]),
+                                        Forms\Components\Tabs\Tab::make('English')
+                                            ->icon('heroicon-o-globe-alt')
+                                            ->schema([
+                                                Forms\Components\TextInput::make('title.en')
+                                                    ->label($isAr ? 'العنوان (إنجليزي)' : 'Title (English)')
+                                                    ->live(onBlur: true)
+                                                    ->required()
+                                                    ->maxLength(255),
+                                                Forms\Components\Textarea::make('description.en')
+                                                    ->label($isAr ? 'الوصف (إنجليزي)' : 'Description (English)')
+                                                    ->live(onBlur: true)
+                                                    ->required()
+                                                    ->rows(4)
+                                                    ->maxLength(2000),
+                                            ]),
+                                    ]),
+
+                                Forms\Components\Section::make($isAr ? 'الصورة والإعدادات' : 'Image & Settings')
+                                    ->columns(['default' => 1, 'sm' => 2])
+                                    ->schema([
+                                        Forms\Components\FileUpload::make('image')
+                                            ->label($isAr ? 'الصورة' : 'Image')
+                                            ->image()
+                                            ->maxSize(4096)
+                                            ->storeFiles(false)
+                                            ->required(fn (string $operation): bool => $operation === 'create')
+                                            ->helperText($isAr
+                                                ? 'يُفضّل نسبة عرض إلى ارتفاع 4:3 بدقة واضحة.'
+                                                : 'Recommended 4:3 aspect ratio with crisp resolution.')
+                                            ->columnSpanFull(),
+                                        Forms\Components\TextInput::make('sort_order')
+                                            ->label($isAr ? 'الترتيب' : 'Sort Order')
+                                            ->numeric()
+                                            ->default(0)
+                                            ->minValue(0),
+                                        Forms\Components\Toggle::make('is_active')
+                                            ->label($isAr ? 'مفعل' : 'Active')
+                                            ->default(true)
+                                            ->inline(false),
+                                    ]),
+                            ]),
+
+                        Forms\Components\Section::make($isAr ? 'معاينة الجوال' : 'Mobile Preview')
+                            ->columnSpan(1)
+                            ->schema([
+                                Forms\Components\Placeholder::make('mobile_preview')
+                                    ->hiddenLabel()
+                                    ->content(fn (Forms\Get $get, ?Onboarding $record) => view('filament.onboarding.preview', [
+                                        'title' => $isAr ? ($get('title.ar') ?: $record?->getTranslation('title', 'ar', false)) : ($get('title.en') ?: $record?->getTranslation('title', 'en', false)),
+                                        'description' => $isAr ? ($get('description.ar') ?: $record?->getTranslation('description', 'ar', false)) : ($get('description.en') ?: $record?->getTranslation('description', 'en', false)),
+                                        'imageUrl' => $record?->image_url,
+                                    ])),
+                            ]),
                     ]),
             ]);
     }
@@ -101,36 +128,37 @@ class OnboardingResource extends Resource
         $isAr = app()->getLocale() === 'ar';
 
         return $table
+            ->description($isAr ? 'يمكنك سحب الصفوف لإعادة ترتيب ظهور الشاشات في التطبيق.' : 'Drag and drop rows to reorder onboarding screens in the app.')
             ->columns([
                 Tables\Columns\TextColumn::make('id')
                     ->label('#')
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\ImageColumn::make('image_url')
                     ->label($isAr ? 'الصورة' : 'Image')
                     ->state(fn (Onboarding $record): ?string => $record->image_url)
-                    ->height(56)
-                    ->width(84),
-                Tables\Columns\TextColumn::make('title_ar')
-                    ->label($isAr ? 'العنوان (عربي)' : 'Title (AR)')
-                    ->state(fn (Onboarding $record): ?string => $record->getTranslation('title', 'ar', false))
-                    ->searchable(query: fn (Builder $query, string $search) => $query->where('title->ar', 'LIKE', "%{$search}%"))
-                    ->limit(40)
+                    ->height(54)
+                    ->width(82)
+                    ->extraImgAttributes(['class' => 'rounded-lg object-cover']),
+                Tables\Columns\TextColumn::make('title_display')
+                    ->label($isAr ? 'العنوان والوصف' : 'Title & Description')
+                    ->state(fn (Onboarding $record): ?string => $record->getTranslation('title', $isAr ? 'ar' : 'en', false))
+                    ->description(fn (Onboarding $record): ?string => str((string) $record->getTranslation('description', $isAr ? 'ar' : 'en', false))->limit(68)->toString())
+                    ->searchable(query: fn (Builder $query, string $search) => $query
+                        ->where('title->ar', 'LIKE', "%{$search}%")
+                        ->orWhere('title->en', 'LIKE', "%{$search}%"))
+                    ->weight('semibold')
                     ->wrap(),
-                Tables\Columns\TextColumn::make('title_en')
-                    ->label($isAr ? 'العنوان (إنجليزي)' : 'Title (EN)')
-                    ->state(fn (Onboarding $record): ?string => $record->getTranslation('title', 'en', false))
-                    ->searchable(query: fn (Builder $query, string $search) => $query->where('title->en', 'LIKE', "%{$search}%"))
-                    ->limit(40)
+                Tables\Columns\TextColumn::make('title_secondary')
+                    ->label($isAr ? 'العنوان (EN)' : 'Title (AR)')
+                    ->state(fn (Onboarding $record): ?string => $record->getTranslation('title', $isAr ? 'en' : 'ar', false))
+                    ->limit(36)
                     ->wrap()
-                    ->toggleable(),
-                Tables\Columns\TextColumn::make('description_preview')
-                    ->label($isAr ? 'الوصف' : 'Description')
-                    ->state(fn (Onboarding $record): ?string => $record->getTranslation('description', $isAr ? 'ar' : 'en', false))
-                    ->limit(50)
-                    ->wrap()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('sort_order')
                     ->label($isAr ? 'الترتيب' : 'Order')
+                    ->badge()
+                    ->color('gray')
                     ->sortable(),
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label($isAr ? 'مفعل' : 'Active')

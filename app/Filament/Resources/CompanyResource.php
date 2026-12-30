@@ -60,6 +60,23 @@ class CompanyResource extends Resource
         return __('filament.nav.companies');
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Company::query()->where('approval_status', ProviderApprovalStatusEnum::REVIEW)->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email', 'mobile'];
+    }
+
     public static function infolist(Infolist $infolist): Infolist
     {
         $isAr = app()->getLocale() === 'ar';
@@ -75,76 +92,10 @@ class CompanyResource extends Resource
 
                 Infolists\Components\Section::make($isAr ? 'بيانات التواصل والموقع' : 'Contact & Location Details')
                     ->icon('heroicon-o-identification')
-                    ->columns(3)
                     ->schema([
-                        Infolists\Components\TextEntry::make('email')
-                            ->label($isAr ? 'البريد الإلكتروني' : 'Email')
-                            ->icon('heroicon-m-envelope')
-                            ->copyable()
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('mobile')
-                            ->label($isAr ? 'رقم الجوال' : 'Mobile')
-                            ->icon('heroicon-m-phone')
-                            ->state(fn (Company $record): ?string => filled($record->mobile)
-                                ? trim(($record->country_code ? $record->country_code . ' ' : '') . $record->mobile)
-                                : null)
-                            ->copyable()
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('whatsapp')
-                            ->label($isAr ? 'رقم الواتساب' : 'WhatsApp')
-                            ->icon('heroicon-m-chat-bubble-left-right')
-                            ->state(fn (Company $record): ?string => filled($record->whatsapp)
-                                ? trim(($record->whatsapp_country_code ? $record->whatsapp_country_code . ' ' : '') . $record->whatsapp)
-                                : null)
-                            ->url(function (Company $record): ?string {
-                                if (blank($record->whatsapp)) {
-                                    return null;
-                                }
-
-                                $digits = preg_replace('/\D+/', '', ($record->whatsapp_country_code ?? '') . $record->whatsapp);
-
-                                return filled($digits) ? "https://wa.me/{$digits}" : null;
-                            }, shouldOpenInNewTab: true)
-                            ->color('success')
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('city.name')
-                            ->label($isAr ? 'المدينة' : 'City')
-                            ->icon('heroicon-m-map-pin')
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('location.name')
-                            ->label($isAr ? 'المنطقة' : 'Area / Location')
-                            ->icon('heroicon-m-map')
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('address')
-                            ->label($isAr ? 'العنوان التفصيلي' : 'Address')
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('identity_type')
-                            ->label($isAr ? 'نوع إثبات الهوية' : 'Identity Type')
-                            ->badge()
-                            ->color('info')
-                            ->formatStateUsing(fn ($state): string => self::identityTypeLabel($state))
-                            ->placeholder($isAr ? 'غير محدد (سجل تجاري / بطاقة ضريبية)' : 'Not specified'),
-
-                        Infolists\Components\TextEntry::make('approval_status')
-                            ->label($isAr ? 'حالة الموافقة' : 'Approval Status')
-                            ->badge()
-                            ->formatStateUsing(fn (?string $state): string => self::approvalStatusOptions()[$state] ?? (string) $state)
-                            ->color(fn (?string $state): string => match ($state) {
-                                ProviderApprovalStatusEnum::ACCEPTED => 'success',
-                                ProviderApprovalStatusEnum::REVIEW => 'warning',
-                                ProviderApprovalStatusEnum::REJECTED => 'danger',
-                                default => 'gray',
-                            }),
-
-                        Infolists\Components\IconEntry::make('is_active')
-                            ->label($isAr ? 'حالة التفعيل' : 'Active')
-                            ->boolean(),
+                        Infolists\Components\ViewEntry::make('contact_details')
+                            ->hiddenLabel()
+                            ->view('filament.companies.contact-details'),
                     ]),
 
                 Infolists\Components\Section::make($isAr ? 'بيانات مالك الحساب' : 'Account Owner')
@@ -157,7 +108,7 @@ class CompanyResource extends Resource
                             ->visible(fn (Company $record): bool => filled($record->owner_id))
                             ->url(fn (Company $record): string => UserResource::getUrl('view', ['record' => $record->owner_id])),
                     ])
-                    ->columns(4)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
                     ->schema([
                         Infolists\Components\TextEntry::make('owner.name')
                             ->label($isAr ? 'اسم المالك' : 'Owner Name')
@@ -213,12 +164,13 @@ class CompanyResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Section::make($isAr ? 'بيانات الشركة' : 'Company Details')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'md' => 2])
                     ->schema([
                         Forms\Components\Select::make('owner_id')
                             ->label($isAr ? 'مالك الحساب' : 'Account Owner')
                             ->relationship('owner', 'email')
-                            ->searchable()
+                            ->getOptionLabelFromRecordUsing(fn ($record): string => trim(($record->name ? $record->name . ' — ' : '') . $record->email))
+                            ->searchable(['name', 'email'])
                             ->preload()
                             ->required(),
                         Forms\Components\TextInput::make('name')
@@ -273,7 +225,7 @@ class CompanyResource extends Resource
                     ]),
 
                 Forms\Components\Section::make($isAr ? 'الهوية والحالة' : 'Identity & Status')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'md' => 3])
                     ->schema([
                         Forms\Components\Select::make('identity_type')
                             ->label($isAr ? 'نوع الهوية' : 'Identity Type')
@@ -299,9 +251,26 @@ class CompanyResource extends Resource
                     ->description($isAr
                         ? 'ارفع الملفات الجديدة لاستبدال الملفات الحالية داخل مكتبة الوسائط (media).'
                         : 'Upload files to add or replace existing company documents in Media Library.')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'md' => 2])
                     ->collapsible()
                     ->schema([
+                        Forms\Components\Placeholder::make('existing_documents')
+                            ->label($isAr ? 'المستندات المرفقة حالياً' : 'Currently Uploaded Documents')
+                            ->visible(fn (?Company $record): bool => $record !== null && $record->media->isNotEmpty())
+                            ->content(fn (?Company $record) => $record
+                                ? view('filament.components.documents-gallery', [
+                                    'record' => $record,
+                                    'documents' => [
+                                        ['collection' => 'logo', 'label' => $isAr ? 'الشعار' : 'Logo', 'show' => filled($record->getFirstMedia('logo'))],
+                                        ['collection' => 'commercial_register', 'label' => $isAr ? 'السجل التجاري' : 'Commercial Register', 'show' => filled($record->getFirstMedia('commercial_register'))],
+                                        ['collection' => 'tax_card', 'label' => $isAr ? 'البطاقة الضريبية' : 'Tax Card', 'show' => filled($record->getFirstMedia('tax_card'))],
+                                        ['collection' => 'identity_front', 'label' => $isAr ? 'الهوية (أمام)' : 'ID (Front)', 'show' => filled($record->getFirstMedia('identity_front'))],
+                                        ['collection' => 'identity_back', 'label' => $isAr ? 'الهوية (خلف)' : 'ID (Back)', 'show' => filled($record->getFirstMedia('identity_back'))],
+                                        ['collection' => 'passport', 'label' => $isAr ? 'جواز السفر' : 'Passport', 'show' => filled($record->getFirstMedia('passport'))],
+                                    ],
+                                ])
+                                : null)
+                            ->columnSpanFull(),
                         Forms\Components\FileUpload::make('logo')
                             ->label($isAr ? 'شعار الشركة' : 'Company Logo')
                             ->image()
@@ -490,18 +459,6 @@ class CompanyResource extends Resource
             'view' => Pages\ViewCompany::route('/{record}'),
             'edit' => Pages\EditCompany::route('/{record}/edit'),
         ];
-    }
-
-    private static function identityTypeLabel(mixed $state): string
-    {
-        $isAr = app()->getLocale() === 'ar';
-        $value = $state instanceof IdentityTypeEnum ? $state->value : (string) $state;
-
-        return match ($value) {
-            IdentityTypeEnum::NATIONAL_ID->value => $isAr ? 'بطاقة رقم قومي' : 'National ID',
-            IdentityTypeEnum::PASSPORT->value => $isAr ? 'جواز سفر' : 'Passport',
-            default => $value ?: ($isAr ? 'غير محدد' : 'Not specified'),
-        };
     }
 
     /**

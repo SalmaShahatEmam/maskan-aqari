@@ -9,6 +9,8 @@ use App\Models\Role;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Infolists;
+use Filament\Infolists\Infolist;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -42,12 +44,53 @@ class UserResource extends Resource
         return __('filament.nav.users');
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = User::query()->where('status', UserStatusEnum::PENDING)->count();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email', 'mobile'];
+    }
+
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        $isAr = app()->getLocale() === 'ar';
+
+        return $infolist
+            ->schema([
+                Infolists\Components\Section::make()
+                    ->schema([
+                        Infolists\Components\ViewEntry::make('profile_overview')
+                            ->hiddenLabel()
+                            ->view('filament.users.profile-overview'),
+                    ]),
+                Infolists\Components\Section::make($isAr ? 'تفاصيل الحساب والصلاحيات' : 'Account & Access Details')
+                    ->icon('heroicon-o-identification')
+                    ->schema([
+                        Infolists\Components\ViewEntry::make('contact_details')
+                            ->hiddenLabel()
+                            ->view('filament.users.contact-details'),
+                    ]),
+            ]);
+    }
+
     public static function form(Form $form): Form
     {
+        $isAr = app()->getLocale() === 'ar';
+
         return $form
             ->schema([
                 Forms\Components\Section::make(__('filament.users.sections.account_details'))
-                    ->columns(2)
+                    ->columns(['default' => 1, 'md' => 2])
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->label(__('filament.users.fields.name'))
@@ -65,21 +108,23 @@ class UserResource extends Resource
                             ->nullable()
                             ->unique(ignoreRecord: true)
                             ->maxLength(20),
-                        Forms\Components\Grid::make(2)
+                        Forms\Components\Grid::make(['default' => 2])
                             ->schema([
                                 Forms\Components\TextInput::make('country_code')
                                     ->label(__('filament.users.fields.country_code'))
+                                    ->default('+20')
                                     ->nullable()
                                     ->maxLength(10),
                                 Forms\Components\TextInput::make('iso_code')
                                     ->label(__('filament.users.fields.iso_code'))
+                                    ->default('EG')
                                     ->nullable()
                                     ->maxLength(10),
                             ]),
                     ]),
 
                 Forms\Components\Section::make(__('filament.users.sections.access_role_status'))
-                    ->columns(2)
+                    ->columns(['default' => 1, 'md' => 2])
                     ->schema([
                         Forms\Components\Select::make('type')
                             ->label(__('filament.users.fields.type'))
@@ -108,6 +153,11 @@ class UserResource extends Resource
                             ->label(__('filament.users.fields.is_active'))
                             ->default(true)
                             ->inline(false),
+                    ]),
+
+                Forms\Components\Section::make($isAr ? 'الأمان وكلمة المرور' : 'Security & Password')
+                    ->columns(['default' => 1, 'md' => 2])
+                    ->schema([
                         Forms\Components\TextInput::make('password')
                             ->label(__('filament.users.fields.password'))
                             ->password()
@@ -116,7 +166,8 @@ class UserResource extends Resource
                             ->maxLength(255)
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->dehydrated(fn (?string $state): bool => filled($state))
-                            ->helperText(__('filament.users.helpers.password')),
+                            ->helperText(__('filament.users.helpers.password'))
+                            ->columnSpanFull(),
                     ]),
             ]);
     }
@@ -179,7 +230,7 @@ class UserResource extends Resource
                         : '—')
                     ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                     ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('type')
                     ->label(__('filament.users.fields.type'))
                     ->badge()
@@ -268,7 +319,7 @@ class UserResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['broker', 'owner', 'ownedCompany', 'employee', 'company'])
+            ->with(['broker', 'owner', 'ownedCompany', 'employee', 'company', 'roles'])
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);

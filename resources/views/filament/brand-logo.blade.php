@@ -2,10 +2,13 @@
     $isAr = app()->getLocale() === 'ar';
 @endphp
 
-<div class="maskan-brand inline-flex items-center gap-2.5 select-none">
+<div
+    class="maskan-brand inline-flex items-center gap-2.5 select-none"
+    title="MASKAN"
+>
     <span
         class="maskan-brand-mark inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
-        style="background: linear-gradient(135deg, #2563EB 0%, #004AC6 55%, #003EA8 100%); box-shadow: 0 2px 10px rgba(37, 99, 235, 0.28);"
+        style="background: linear-gradient(135deg, #2563EB 0%, #004AC6 55%, #003EA8 100%); box-shadow: 0 2px 8px rgba(0, 62, 168, 0.28);"
         aria-hidden="true"
     >
         <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
@@ -15,11 +18,14 @@
         </svg>
     </span>
 
-    <span class="flex flex-col leading-none">
-        <span class="maskan-brand-title text-base font-bold tracking-tight" style="letter-spacing: 0.04em;">
+    <span
+        x-show="$store.sidebar ? $store.sidebar.isOpen : true"
+        class="flex flex-col leading-none whitespace-nowrap"
+    >
+        <span class="maskan-brand-title text-base font-bold">
             MASKAN
         </span>
-        <span class="maskan-brand-sub mt-0.5 text-[10px] font-medium">
+        <span class="maskan-brand-sub mt-0.5 text-[10px] font-semibold">
             {{ $isAr ? 'إدارة العقارات' : 'Real Estate' }}
         </span>
     </span>

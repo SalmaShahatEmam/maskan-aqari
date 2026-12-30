@@ -6,6 +6,7 @@ use App\Enum\AvailabilityTypeEnum;
 use App\Enum\PropertyStatusEnum;
 use App\Enum\PropertyTypeEnum;
 use App\Filament\Resources\PropertyResource;
+use App\Filament\Support\MaskanAvatarProvider;
 use App\Models\Property;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
@@ -54,8 +55,7 @@ class PropertiesRelationManager extends RelationManager
             ->columns([
                 Tables\Columns\ImageColumn::make('cover_url')
                     ->label($isAr ? 'الصورة' : 'Cover')
-                    ->state(fn (Property $record): ?string => $record->cover_url)
-                    ->defaultImageUrl(asset('assets/avatar.png'))
+                    ->state(fn (Property $record): string => $record->cover_url ?: MaskanAvatarProvider::propertyPlaceholderDataUri())
                     ->height(48)
                     ->width(64)
                     ->extraImgAttributes(['class' => 'rounded-lg object-cover']),
@@ -149,7 +149,10 @@ class PropertiesRelationManager extends RelationManager
                     ->label($isAr ? 'إضافة عقار جديد' : 'Add Property')
                     ->icon('heroicon-o-plus')
                     ->color('primary')
-                    ->url(fn (): string => PropertyResource::getUrl('create')),
+                    ->url(fn (): string => PropertyResource::getUrl('create', [
+                        'publisher_type' => 'Company',
+                        'publisher_id' => $this->getOwnerRecord()->getKey(),
+                    ])),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([

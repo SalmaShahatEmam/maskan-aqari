@@ -10,11 +10,11 @@
         ->count();
     $featuredProperties = $record->properties()->where('is_featured', true)->count();
 
-    $approvalClass = match ($record->approval_status) {
-        \App\Enum\ProviderApprovalStatusEnum::ACCEPTED => 'maskan-pill-success',
-        \App\Enum\ProviderApprovalStatusEnum::REVIEW => 'maskan-pill-warning',
-        \App\Enum\ProviderApprovalStatusEnum::REJECTED => 'maskan-pill-danger',
-        default => 'maskan-pill-gray',
+    $approvalColor = match ($record->approval_status) {
+        \App\Enum\ProviderApprovalStatusEnum::ACCEPTED => 'success',
+        \App\Enum\ProviderApprovalStatusEnum::REVIEW => 'warning',
+        \App\Enum\ProviderApprovalStatusEnum::REJECTED => 'danger',
+        default => 'gray',
     };
 
     $approvalLabel = match ($record->approval_status) {
@@ -34,99 +34,36 @@
         default => null,
     };
 
-    $initials = mb_strtoupper(mb_substr(trim((string) $record->name), 0, 2));
+    $badges = [
+        ['label' => $approvalLabel, 'color' => $approvalColor],
+        [
+            'label' => $record->is_active ? ($isAr ? 'حساب مفعل' : 'Active Account') : ($isAr ? 'حساب غير مفعل' : 'Inactive Account'),
+            'color' => $record->is_active ? 'primary' : 'gray',
+        ],
+    ];
+    if ($publicIdentityLabel) {
+        $badges[] = ['label' => $publicIdentityLabel, 'color' => 'info'];
+    }
+
+    $meta = array_filter([
+        filled($record->display_name) && $record->display_name !== $record->name
+            ? ($isAr ? 'الاسم المعروض: ' : 'Display Name: ') . $record->display_name
+            : null,
+        $record->created_at ? ($isAr ? 'تاريخ التسجيل: ' : 'Registered: ') . $record->created_at->format('Y-m-d') : null,
+    ]);
 @endphp
 
-<div style="display: flex; flex-direction: column; gap: 1.25rem;">
-    {{-- Header Identity Row --}}
-    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
-        <div style="display: flex; align-items: center; gap: 1rem; min-width: 0;">
-            @if ($record->public_logo_url)
-                <a href="{{ $record->public_logo_url }}" target="_blank" rel="noopener noreferrer" title="{{ $isAr ? 'فتح الشعار بالحجم الكامل' : 'Open logo full size' }}">
-                    <img
-                        src="{{ $record->public_logo_url }}"
-                        alt="{{ $record->name }}"
-                        style="width: 72px; height: 72px; border-radius: 16px; object-fit: cover; border: 1px solid #D5E4F8; background: #FFFFFF; flex-shrink: 0;"
-                    />
-                </a>
-            @else
-                <div style="width: 72px; height: 72px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2563EB, #003EA8); color: #FFFFFF; font-size: 1.35rem; font-weight: 700; flex-shrink: 0; letter-spacing: 0.04em; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.28);">
-                    {{ $initials ?: 'BR' }}
-                </div>
-            @endif
-
-            <div style="display: flex; flex-direction: column; gap: 0.35rem; min-width: 0;">
-                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
-                    <h2 class="text-xl font-bold text-gray-950 dark:text-white" style="margin: 0;">
-                        {{ $record->name }}
-                    </h2>
-
-                    <span class="maskan-pill {{ $approvalClass }}">
-                        {{ $approvalLabel }}
-                    </span>
-
-                    <span class="maskan-pill {{ $record->is_active ? 'maskan-pill-primary' : 'maskan-pill-gray' }}">
-                        {{ $record->is_active ? ($isAr ? 'حساب مفعل' : 'Active Account') : ($isAr ? 'حساب غير مفعل' : 'Inactive Account') }}
-                    </span>
-
-                    @if ($publicIdentityLabel)
-                        <span class="maskan-pill maskan-pill-info">
-                            {{ $publicIdentityLabel }}
-                        </span>
-                    @endif
-                </div>
-
-                <div class="text-sm text-gray-500 dark:text-gray-400" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
-                    <span>#{{ $record->id }}</span>
-                    @if (filled($record->display_name) && $record->display_name !== $record->name)
-                        <span>•</span>
-                        <span>{{ $isAr ? 'الاسم المعروض:' : 'Display Name:' }} {{ $record->display_name }}</span>
-                    @endif
-                    @if ($record->created_at)
-                        <span>•</span>
-                        <span>{{ $isAr ? 'تاريخ التسجيل:' : 'Registered:' }} {{ $record->created_at->format('Y-m-d') }}</span>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- KPI Summary Strip --}}
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.85rem;">
-        <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5">
-            <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {{ $isAr ? 'إجمالي العقارات' : 'Total Properties' }}
-            </div>
-            <div class="mt-1 text-2xl font-bold text-gray-950 dark:text-white">
-                {{ $totalProperties }}
-            </div>
-        </div>
-
-        <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5">
-            <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {{ $isAr ? 'العقارات المتاحة' : 'Active Properties' }}
-            </div>
-            <div class="mt-1 text-2xl font-bold" style="color: #10B981;">
-                {{ $activeProperties }}
-            </div>
-        </div>
-
-        <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5">
-            <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {{ $isAr ? 'العقارات المنشورة' : 'Published Properties' }}
-            </div>
-            <div class="mt-1 text-2xl font-bold" style="color: #2563EB;">
-                {{ $publishedProperties }}
-            </div>
-        </div>
-
-        <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 dark:border-white/10 dark:bg-white/5">
-            <div class="text-xs font-medium text-gray-500 dark:text-gray-400">
-                {{ $isAr ? 'العقارات المميزة' : 'Featured Properties' }}
-            </div>
-            <div class="mt-1 text-2xl font-bold" style="color: #F59E0B;">
-                {{ $featuredProperties }}
-            </div>
-        </div>
-    </div>
-</div>
+@include('filament.components.profile-overview', [
+    'name' => $record->name,
+    'id' => $record->id,
+    'avatarUrl' => $record->public_logo_url,
+    'initials' => mb_strtoupper(mb_substr(trim((string) $record->name), 0, 2)) ?: 'BR',
+    'badges' => $badges,
+    'meta' => $meta,
+    'kpis' => [
+        ['label' => $isAr ? 'إجمالي العقارات' : 'Total Properties', 'value' => $totalProperties],
+        ['label' => $isAr ? 'العقارات المتاحة' : 'Active Properties', 'value' => $activeProperties, 'tone' => 'success'],
+        ['label' => $isAr ? 'العقارات المنشورة' : 'Published Properties', 'value' => $publishedProperties, 'tone' => 'primary'],
+        ['label' => $isAr ? 'العقارات المميزة' : 'Featured Properties', 'value' => $featuredProperties, 'tone' => 'warning'],
+    ],
+])

@@ -19,4 +19,22 @@ class HomeDashboard extends BaseDashboard
     {
         return __('filament.nav.home');
     }
+
+    public function getSubheading(): ?string
+    {
+        $isAr = app()->getLocale() === 'ar';
+
+        return $isAr
+            ? 'نظرة شاملة على العقارات، الحسابات، وطلبات الموافقة الجارية'
+            : 'Real-time overview of properties, accounts, and pending approvals';
+    }
+
+    public function getColumns(): int | string | array
+    {
+        return [
+            'default' => 1,
+            'md' => 2,
+            'xl' => 12,
+        ];
+    }
 }
