@@ -69,6 +69,12 @@ class PropertyService
         $amenities = $validated['amenities'] ?? [];
         $data = Arr::except($validated, ['amenities', 'cover', 'gallery']);
 
+        foreach (['is_featured', 'currency', 'availability_type', 'status'] as $nonNullableField) {
+            if (array_key_exists($nonNullableField, $data) && $data[$nonNullableField] === null) {
+                unset($data[$nonNullableField]);
+            }
+        }
+
         $data['publisher_id'] = $publisher->id;
         $data['publisher_type'] = $publisher::class;
         $data['created_by'] = $user->id;
@@ -76,6 +82,9 @@ class PropertyService
             ? $user->employee?->id
             : null;
         $data['status'] = $data['status'] ?? PropertyStatusEnum::PUBLISHED->value;
+        $data['availability_type'] = $data['availability_type'] ?? AvailabilityTypeEnum::AVAILABLE_NOW->value;
+        $data['currency'] = $data['currency'] ?? 'EGP';
+        $data['is_featured'] = (bool) ($data['is_featured'] ?? false);
         $data['is_active'] = true;
 
         return DB::transaction(function () use ($request, $data, $amenities) {
@@ -103,6 +112,12 @@ class PropertyService
         $hasAmenities = array_key_exists('amenities', $validated);
         $amenities = $validated['amenities'] ?? [];
         $data = Arr::except($validated, ['amenities', 'cover', 'gallery']);
+
+        foreach (['is_featured', 'currency', 'availability_type', 'status'] as $nonNullableField) {
+            if (array_key_exists($nonNullableField, $data) && $data[$nonNullableField] === null) {
+                unset($data[$nonNullableField]);
+            }
+        }
 
         return DB::transaction(function () use ($request, $property, $data, $hasAmenities, $amenities) {
             if (!empty($data)) {
