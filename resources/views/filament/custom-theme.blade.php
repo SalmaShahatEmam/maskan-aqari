@@ -300,12 +300,17 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* Ensure LTR phone numbers align nicely in RTL tables without flipping +20 */
+    /* Keep LTR phone numbers isolated in RTL without flipping entry/cell alignment */
     [dir="ltr"].maskan-phone,
     .maskan-phone [dir="ltr"] {
         unicode-bidi: isolate;
         direction: ltr;
         display: inline-block;
+    }
+
+    [dir="rtl"] .fi-in-text-item-label,
+    [dir="rtl"] .fi-in-entry-wrp-label {
+        text-align: start;
     }
 
     /* Subtle hover transition for table rows */

@@ -62,81 +62,10 @@ class BrokerResource extends Resource
 
                 Infolists\Components\Section::make($isAr ? 'بيانات التواصل والهوية' : 'Contact & Identity Details')
                     ->icon('heroicon-o-identification')
-                    ->columns(3)
                     ->schema([
-                        Infolists\Components\TextEntry::make('email')
-                            ->label($isAr ? 'البريد الإلكتروني' : 'Email')
-                            ->icon('heroicon-m-envelope')
-                            ->copyable()
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('mobile')
-                            ->label($isAr ? 'رقم الجوال' : 'Mobile')
-                            ->icon('heroicon-m-phone')
-                            ->state(fn (Broker $record): ?string => filled($record->mobile)
-                                ? trim(($record->country_code ? $record->country_code . ' ' : '') . $record->mobile)
-                                : null)
-                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
-                            ->copyable()
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('whatsapp')
-                            ->label($isAr ? 'رقم الواتساب' : 'WhatsApp')
-                            ->icon('heroicon-m-chat-bubble-left-right')
-                            ->state(fn (Broker $record): ?string => filled($record->whatsapp)
-                                ? trim(($record->whatsapp_country_code ? $record->whatsapp_country_code . ' ' : '') . $record->whatsapp)
-                                : null)
-                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
-                            ->url(function (Broker $record): ?string {
-                                if (blank($record->whatsapp)) {
-                                    return null;
-                                }
-
-                                $digits = preg_replace('/\D+/', '', ($record->whatsapp_country_code ?? '') . $record->whatsapp);
-
-                                return filled($digits) ? "https://wa.me/{$digits}" : null;
-                            }, shouldOpenInNewTab: true)
-                            ->color('success')
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('display_name')
-                            ->label($isAr ? 'الاسم المعروض' : 'Display Name')
-                            ->icon('heroicon-m-tag')
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('public_identity_type')
-                            ->label($isAr ? 'الهوية الظاهرة' : 'Public Identity')
-                            ->badge()
-                            ->color('info')
-                            ->formatStateUsing(fn ($state): string => self::publicIdentityLabel($state))
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('identity_type')
-                            ->label($isAr ? 'نوع إثبات الهوية' : 'Identity Type')
-                            ->badge()
-                            ->color('primary')
-                            ->formatStateUsing(fn ($state): string => self::identityTypeLabel($state))
-                            ->placeholder('—'),
-
-                        Infolists\Components\TextEntry::make('approval_status')
-                            ->label($isAr ? 'حالة الموافقة' : 'Approval Status')
-                            ->badge()
-                            ->formatStateUsing(fn (?string $state): string => self::approvalStatusOptions()[$state] ?? (string) $state)
-                            ->color(fn (?string $state): string => match ($state) {
-                                ProviderApprovalStatusEnum::ACCEPTED => 'success',
-                                ProviderApprovalStatusEnum::REVIEW => 'warning',
-                                ProviderApprovalStatusEnum::REJECTED => 'danger',
-                                default => 'gray',
-                            }),
-
-                        Infolists\Components\IconEntry::make('is_active')
-                            ->label($isAr ? 'حالة التفعيل' : 'Active')
-                            ->boolean(),
-
-                        Infolists\Components\TextEntry::make('created_at')
-                            ->label($isAr ? 'تاريخ التسجيل' : 'Registered At')
-                            ->dateTime()
-                            ->placeholder('—'),
+                        Infolists\Components\ViewEntry::make('contact_details')
+                            ->hiddenLabel()
+                            ->view('filament.brokers.contact-details'),
                     ]),
 
                 Infolists\Components\Section::make($isAr ? 'بيانات حساب المستخدم' : 'User Account')
@@ -164,7 +93,6 @@ class BrokerResource extends Resource
                         Infolists\Components\TextEntry::make('user.mobile')
                             ->label($isAr ? 'جوال الحساب' : 'Account Mobile')
                             ->icon('heroicon-m-phone')
-                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                             ->copyable()
                             ->placeholder('—'),
 

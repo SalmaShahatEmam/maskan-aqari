@@ -89,7 +89,6 @@ class CompanyResource extends Resource
                             ->state(fn (Company $record): ?string => filled($record->mobile)
                                 ? trim(($record->country_code ? $record->country_code . ' ' : '') . $record->mobile)
                                 : null)
-                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                             ->copyable()
                             ->placeholder('—'),
 
@@ -99,7 +98,6 @@ class CompanyResource extends Resource
                             ->state(fn (Company $record): ?string => filled($record->whatsapp)
                                 ? trim(($record->whatsapp_country_code ? $record->whatsapp_country_code . ' ' : '') . $record->whatsapp)
                                 : null)
-                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                             ->url(function (Company $record): ?string {
                                 if (blank($record->whatsapp)) {
                                     return null;
@@ -174,7 +172,6 @@ class CompanyResource extends Resource
                         Infolists\Components\TextEntry::make('owner.mobile')
                             ->label($isAr ? 'جوال المالك' : 'Owner Mobile')
                             ->icon('heroicon-m-phone')
-                            ->extraAttributes(['dir' => 'ltr', 'class' => 'maskan-phone'])
                             ->copyable()
                             ->placeholder('—'),
 
