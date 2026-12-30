@@ -317,4 +317,218 @@
     .fi-ta-row {
         transition: background-color 140ms ease;
     }
+
+    /* ==========================================================================
+       MASKAN Structured Info Panels & Semantic Pills (Light & Dark Mode Safe)
+       ========================================================================== */
+    .maskan-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+        .maskan-info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .maskan-info-group {
+        border: 1px solid var(--maskan-border-subtle);
+        border-radius: 14px;
+        background-color: var(--maskan-bg-light);
+        overflow: hidden;
+    }
+
+    .dark .maskan-info-group {
+        border-color: var(--maskan-border-dark);
+        background-color: rgba(11, 28, 48, 0.45);
+    }
+
+    .maskan-info-group-head {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--maskan-text-secondary);
+        border-bottom: 1px solid var(--maskan-border-light);
+        background-color: rgba(239, 244, 255, 0.55);
+    }
+
+    .dark .maskan-info-group-head {
+        color: var(--maskan-primary-soft-border);
+        border-bottom-color: var(--maskan-border-dark);
+        background-color: rgba(33, 49, 69, 0.65);
+    }
+
+    .maskan-info-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--maskan-border-light);
+    }
+
+    .maskan-info-row:last-child {
+        border-bottom: 0;
+    }
+
+    .dark .maskan-info-row {
+        border-bottom-color: rgba(180, 197, 255, 0.08);
+    }
+
+    .maskan-info-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--maskan-text-muted);
+        flex-shrink: 0;
+    }
+
+    .dark .maskan-info-label {
+        color: #94a3b8;
+    }
+
+    .maskan-info-value {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--maskan-text-primary);
+        text-align: end;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dark .maskan-info-value {
+        color: #f8fafc;
+    }
+
+    .maskan-info-empty {
+        color: var(--maskan-text-hint);
+        font-weight: 400;
+    }
+
+    .maskan-ltr-val {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .maskan-link {
+        color: var(--maskan-primary);
+        text-decoration: none;
+    }
+
+    .maskan-link:hover {
+        text-decoration: underline;
+    }
+
+    .dark .maskan-link {
+        color: #93c5fd;
+    }
+
+    .maskan-link-wa {
+        color: #059669;
+        text-decoration: none;
+    }
+
+    .maskan-link-wa:hover {
+        text-decoration: underline;
+    }
+
+    .dark .maskan-link-wa {
+        color: #34d399;
+    }
+
+    /* Dark-mode safe semantic pills */
+    .maskan-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.2rem 0.65rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1.25;
+        border: 1px solid transparent;
+    }
+
+    .maskan-pill-primary {
+        background-color: #eff6ff;
+        color: #004ac6;
+        border-color: #b4c5ff;
+    }
+
+    .dark .maskan-pill-primary {
+        background-color: rgba(37, 99, 235, 0.18);
+        color: #bfdbfe;
+        border-color: rgba(180, 197, 255, 0.28);
+    }
+
+    .maskan-pill-info {
+        background-color: #eff4ff;
+        color: #38569f;
+        border-color: #d5e4f8;
+    }
+
+    .dark .maskan-pill-info {
+        background-color: rgba(56, 86, 159, 0.25);
+        color: #c7d2fe;
+        border-color: rgba(180, 197, 255, 0.22);
+    }
+
+    .maskan-pill-success {
+        background-color: #dcfce7;
+        color: #166534;
+        border-color: #bbf7d0;
+    }
+
+    .dark .maskan-pill-success {
+        background-color: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .maskan-pill-warning {
+        background-color: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+    }
+
+    .dark .maskan-pill-warning {
+        background-color: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .maskan-pill-danger {
+        background-color: #fee2e2;
+        color: #ba1a1a;
+        border-color: #fecaca;
+    }
+
+    .dark .maskan-pill-danger {
+        background-color: rgba(186, 26, 26, 0.22);
+        color: #fca5a5;
+        border-color: rgba(248, 113, 113, 0.32);
+    }
+
+    .maskan-pill-gray {
+        background-color: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+
+    .dark .maskan-pill-gray {
+        background-color: rgba(148, 163, 184, 0.14);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.24);
+    }
 </style>

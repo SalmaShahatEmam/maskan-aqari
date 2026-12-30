@@ -49,11 +49,11 @@
                 </span>
 
                 @if ($media)
-                    <span style="font-size: 0.68rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 9999px; background: #DCFCE7; color: #166534;">
+                    <span class="maskan-pill maskan-pill-success" style="font-size: 0.68rem; padding: 0.1rem 0.5rem;">
                         {{ $isAr ? 'مرفق' : 'Uploaded' }}
                     </span>
                 @else
-                    <span style="font-size: 0.68rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 9999px; background: #F1F5F9; color: #64748B;">
+                    <span class="maskan-pill maskan-pill-gray" style="font-size: 0.68rem; padding: 0.1rem 0.5rem;">
                         {{ $isAr ? 'غير مرفق' : 'Missing' }}
                     </span>
                 @endif

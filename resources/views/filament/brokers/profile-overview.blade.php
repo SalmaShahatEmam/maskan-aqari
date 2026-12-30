@@ -10,31 +10,18 @@
         ->count();
     $featuredProperties = $record->properties()->where('is_featured', true)->count();
 
-    $approvalConfig = match ($record->approval_status) {
-        \App\Enum\ProviderApprovalStatusEnum::ACCEPTED => [
-            'label' => $isAr ? 'مقبول' : 'Accepted',
-            'bg' => '#DCFCE7',
-            'text' => '#166534',
-            'border' => '#BBF7D0',
-        ],
-        \App\Enum\ProviderApprovalStatusEnum::REVIEW => [
-            'label' => $isAr ? 'قيد المراجعة' : 'Under Review',
-            'bg' => '#FEF3C7',
-            'text' => '#92400E',
-            'border' => '#FDE68A',
-        ],
-        \App\Enum\ProviderApprovalStatusEnum::REJECTED => [
-            'label' => $isAr ? 'مرفوض' : 'Rejected',
-            'bg' => '#FEE2E2',
-            'text' => '#BA1A1A',
-            'border' => '#FECACA',
-        ],
-        default => [
-            'label' => (string) ($record->approval_status ?: '—'),
-            'bg' => '#F8FAFC',
-            'text' => '#434655',
-            'border' => '#E2E8F0',
-        ],
+    $approvalClass = match ($record->approval_status) {
+        \App\Enum\ProviderApprovalStatusEnum::ACCEPTED => 'maskan-pill-success',
+        \App\Enum\ProviderApprovalStatusEnum::REVIEW => 'maskan-pill-warning',
+        \App\Enum\ProviderApprovalStatusEnum::REJECTED => 'maskan-pill-danger',
+        default => 'maskan-pill-gray',
+    };
+
+    $approvalLabel = match ($record->approval_status) {
+        \App\Enum\ProviderApprovalStatusEnum::ACCEPTED => $isAr ? 'مقبول' : 'Accepted',
+        \App\Enum\ProviderApprovalStatusEnum::REVIEW => $isAr ? 'قيد المراجعة' : 'Under Review',
+        \App\Enum\ProviderApprovalStatusEnum::REJECTED => $isAr ? 'مرفوض' : 'Rejected',
+        default => (string) ($record->approval_status ?: '—'),
     };
 
     $publicIdentityValue = $record->public_identity_type instanceof \App\Enum\PublicIdentityTypeEnum
@@ -74,16 +61,16 @@
                         {{ $record->name }}
                     </h2>
 
-                    <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $approvalConfig['bg'] }}; color: {{ $approvalConfig['text'] }}; border: 1px solid {{ $approvalConfig['border'] }};">
-                        {{ $approvalConfig['label'] }}
+                    <span class="maskan-pill {{ $approvalClass }}">
+                        {{ $approvalLabel }}
                     </span>
 
-                    <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: {{ $record->is_active ? '#EFF6FF' : '#F8FAFC' }}; color: {{ $record->is_active ? '#004AC6' : '#64748B' }}; border: 1px solid {{ $record->is_active ? '#B4C5FF' : '#E2E8F0' }};">
+                    <span class="maskan-pill {{ $record->is_active ? 'maskan-pill-primary' : 'maskan-pill-gray' }}">
                         {{ $record->is_active ? ($isAr ? 'حساب مفعل' : 'Active Account') : ($isAr ? 'حساب غير مفعل' : 'Inactive Account') }}
                     </span>
 
                     @if ($publicIdentityLabel)
-                        <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: #EFF4FF; color: #38569F; border: 1px solid #D5E4F8;">
+                        <span class="maskan-pill maskan-pill-info">
                             {{ $publicIdentityLabel }}
                         </span>
                     @endif
