@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\Client\LookupController;
 use App\Http\Controllers\Api\V1\Client\OrderController;
 use App\Http\Controllers\Api\V1\Client\PrivacyPolicyController;
 use App\Http\Controllers\Api\V1\Client\PropertyController;
+use App\Http\Controllers\Api\V1\Client\SavedPropertyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -78,6 +79,13 @@ Route::middleware(['auth:api'])->group(function () {
     Route::delete('properties/{property}/gallery/{mediaId}', [PropertyController::class, 'deleteGalleryImage'])
         ->whereNumber('mediaId');
     Route::delete('properties/{property}', [PropertyController::class, 'destroy']);
+
+    Route::prefix('saved-properties')->controller(SavedPropertyController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/{property}', 'store');
+        Route::post('/{property}/toggle', 'toggle');
+        Route::delete('/{property}', 'destroy');
+    });
 
     Route::get('items', [ItemController::class, 'index']);
     Route::get('items/{item}', [ItemController::class, 'show']);

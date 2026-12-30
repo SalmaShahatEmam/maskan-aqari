@@ -20,6 +20,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -240,6 +241,13 @@ class User extends Authenticatable implements HasMedia, FilamentUser, HasAvatar
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class, 'user_id');
+    }
+
+    public function savedProperties(): BelongsToMany
+    {
+        return $this->belongsToMany(Property::class, 'saved_properties')
+            ->withTimestamps()
+            ->orderByPivot('created_at', 'desc');
     }
 
      protected function image(): Attribute

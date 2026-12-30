@@ -118,6 +118,7 @@ class PropertyController extends BaseApiController
             'data' => [
                 'broker' => new BrokerResource($result['broker']),
                 'unread_notifications_count' => $result['unread_notifications_count'],
+                'saved_properties_count' => $result['saved_properties_count'],
                 'stats' => $result['stats'],
                 'properties' => PropertyResource::collection($result['properties'])->response()->getData(true),
             ],

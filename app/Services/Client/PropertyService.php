@@ -246,6 +246,7 @@ class PropertyService
         return [
             'broker' => $broker,
             'unread_notifications_count' => $user->unreadNotifications()->count(),
+            'saved_properties_count' => $user->savedProperties()->count(),
             'stats' => $this->repository->getBrokerHomeStats($broker->id),
             'properties' => $this->repository->getBrokerHomeProperties(
                 brokerId: $broker->id,

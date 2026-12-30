@@ -296,4 +296,10 @@ class Property extends Model implements HasMedia
     {
         return $this->belongsToMany(Amenity::class, 'amenity_property');
     }
+
+    public function savedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'saved_properties')
+            ->withTimestamps();
+    }
 }

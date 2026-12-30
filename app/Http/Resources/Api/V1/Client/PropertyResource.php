@@ -15,6 +15,7 @@ use App\Models\Owner;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\DB;
 
 class PropertyResource extends JsonResource
 {
@@ -103,6 +104,7 @@ class PropertyResource extends JsonResource
             'commission' => $this->commission !== null ? (float) $this->commission : null,
             'currency' => $this->currency,
             'is_featured' => (bool) $this->is_featured,
+            'is_saved' => $this->isSavedByCurrentUser($request),
             'status' => $this->status instanceof PropertyStatusEnum
                 ? $this->status->value
                 : $this->status,
@@ -229,5 +231,30 @@ class PropertyResource extends JsonResource
         }
 
         return false;
+    }
+
+    private function isSavedByCurrentUser(Request $request): bool
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return false;
+        }
+
+        $cacheKey = '_saved_property_ids_' . $user->id;
+        $savedIds = $request->attributes->get($cacheKey);
+
+        if (! is_array($savedIds)) {
+            $savedIds = DB::table('saved_properties')
+                ->where('user_id', $user->id)
+                ->pluck('property_id')
+                ->map(fn ($id): int => (int) $id)
+                ->flip()
+                ->all();
+
+            $request->attributes->set($cacheKey, $savedIds);
+        }
+
+        return isset($savedIds[(int) $this->id]);
     }
 }
