@@ -252,7 +252,7 @@ abstract class BaseConcrete implements BaseContract
      */
     public function countWithFilters($filters): int
     {
-        $query = $this->freshQuery();
+        $query = $this->freshQuery()->query;
         foreach ($this->model->getFilters() as $filter) {
             if (isset($filters[$filter])) {
                 $withFilter = "of" . ucfirst($filter);
