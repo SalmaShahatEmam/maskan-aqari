@@ -63,8 +63,6 @@ class CompoundResource extends Resource
                                         ?: $city->id),
                                 ])
                                 ->all())
-                            ->searchable()
-                            ->preload()
                             ->live()
                             ->afterStateUpdated(fn (Forms\Set $set) => $set('location_id', null))
                             ->nullable(),
