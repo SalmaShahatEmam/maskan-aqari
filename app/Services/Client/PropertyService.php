@@ -6,6 +6,7 @@ use App\Enum\AvailabilityTypeEnum;
 use App\Enum\PropertyStatusEnum;
 use App\Enum\UserTypeEnum;
 use App\Http\Requests\Api\V1\Client\PropertyRequest;
+use App\Models\Broker;
 use App\Models\Company;
 use App\Models\Property;
 use App\Models\Role;
@@ -37,6 +38,21 @@ class PropertyService
         }
 
         return $company;
+    }
+
+    public function resolveBroker(User $user): Broker
+    {
+        if ($user->type !== UserTypeEnum::BROKER) {
+            throw new AccessDeniedHttpException(__('Forbidden'));
+        }
+
+        $broker = $user->broker()->first();
+
+        if (! $broker instanceof Broker) {
+            throw new AccessDeniedHttpException(__('You must complete a broker profile first.'));
+        }
+
+        return $broker;
     }
 
     public function create(User $user, PropertyRequest $request): Property
@@ -137,6 +153,26 @@ class PropertyService
                 relations: $relations,
                 limit: $limit,
                 createdBy: $onlyMine ? $user->id : null
+            ),
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $relations
+     * @return array{broker: Broker, stats: array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int, featured_properties: int}, properties: LengthAwarePaginator}
+     */
+    public function brokerHome(User $user, array $relations = [], int $limit = 10): array
+    {
+        $broker = $this->resolveBroker($user)->loadMissing(['user']);
+
+        return [
+            'broker' => $broker,
+            'stats' => $this->repository->getPublisherStats(Broker::class, $broker->id),
+            'properties' => $this->repository->getPublisherProperties(
+                publisherType: Broker::class,
+                publisherId: $broker->id,
+                relations: $relations,
+                limit: $limit
             ),
         ];
     }

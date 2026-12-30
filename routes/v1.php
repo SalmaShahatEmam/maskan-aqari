@@ -38,6 +38,9 @@ Route::get('properties/{property}', [PropertyController::class, 'show']);
 
 Route::middleware(['auth:api'])->group(function () {
     Route::post('broker/register', [AuthController::class, 'brokerCreateAccount']);
+    Route::get('broker/home', [PropertyController::class, 'brokerHome']);
+    Route::get('broker/properties', [PropertyController::class, 'brokerIndex']);
+    Route::post('broker/properties', [PropertyController::class, 'store']);
     Route::post('company/register', [AuthController::class, 'companyCreateAccount']);
     Route::post('owner/register', [AuthController::class, 'ownerCreateAccount']);
 

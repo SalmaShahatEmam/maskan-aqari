@@ -18,9 +18,24 @@ class PropertyConcrete extends BaseConcrete implements PropertyContract
 
     public function getCompanyStats(int $companyId): array
     {
+        $stats = $this->getPublisherStats(Company::class, $companyId);
+        $stats['employees_count'] = Employee::query()
+            ->where('company_id', $companyId)
+            ->count();
+
+        return $stats;
+    }
+
+    public function getCompanyFilterCounts(int $companyId): array
+    {
+        return $this->getPublisherFilterCounts(Company::class, $companyId);
+    }
+
+    public function getPublisherStats(string $publisherType, int $publisherId): array
+    {
         $row = $this->model->newQuery()
-            ->where('publisher_type', Company::class)
-            ->where('publisher_id', $companyId)
+            ->whereIn('publisher_type', [$publisherType, class_basename($publisherType)])
+            ->where('publisher_id', $publisherId)
             ->selectRaw('COUNT(*) as total_properties')
             ->selectRaw(
                 'SUM(CASE WHEN is_active = 1 AND availability_type = ? THEN 1 ELSE 0 END) as available_properties',
@@ -37,9 +52,6 @@ class PropertyConcrete extends BaseConcrete implements PropertyContract
         $available = (int) ($row->available_properties ?? 0);
         $scheduled = (int) ($row->scheduled_properties ?? 0);
         $featured = (int) ($row->featured_properties ?? 0);
-        $employeesCount = Employee::query()
-            ->where('company_id', $companyId)
-            ->count();
 
         return [
             'total_properties' => $total,
@@ -47,15 +59,14 @@ class PropertyConcrete extends BaseConcrete implements PropertyContract
             'unavailable_properties' => max($total - $available, 0),
             'scheduled_properties' => $scheduled,
             'featured_properties' => $featured,
-            'employees_count' => $employeesCount,
         ];
     }
 
-    public function getCompanyFilterCounts(int $companyId): array
+    public function getPublisherFilterCounts(string $publisherType, int $publisherId): array
     {
         $row = $this->model->newQuery()
-            ->where('publisher_type', Company::class)
-            ->where('publisher_id', $companyId)
+            ->whereIn('publisher_type', [$publisherType, class_basename($publisherType)])
+            ->where('publisher_id', $publisherId)
             ->selectRaw('COUNT(*) as total_count')
             ->selectRaw(
                 'SUM(CASE WHEN availability_type = ? THEN 1 ELSE 0 END) as available_now_count',
@@ -87,12 +98,28 @@ class PropertyConcrete extends BaseConcrete implements PropertyContract
         int $limit = 10,
         ?int $createdBy = null
     ): LengthAwarePaginator {
+        return $this->getPublisherProperties(
+            publisherType: Company::class,
+            publisherId: $companyId,
+            relations: $relations,
+            limit: $limit,
+            createdBy: $createdBy
+        );
+    }
+
+    public function getPublisherProperties(
+        string $publisherType,
+        int $publisherId,
+        array $relations = [],
+        int $limit = 10,
+        ?int $createdBy = null
+    ): LengthAwarePaginator {
         $perPage = max(1, min($limit, 100));
 
         return $this->model->newQuery()
             ->with($relations)
-            ->where('publisher_type', Company::class)
-            ->where('publisher_id', $companyId)
+            ->whereIn('publisher_type', [$publisherType, class_basename($publisherType)])
+            ->where('publisher_id', $publisherId)
             ->when($createdBy !== null, fn ($query) => $query->where('created_by', $createdBy))
             ->orderByDesc('created_at')
             ->orderByDesc('id')

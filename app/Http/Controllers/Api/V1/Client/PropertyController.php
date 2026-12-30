@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api\V1\Client;
 use App\Http\Controllers\Api\BaseApiController;
 use App\Http\Requests\Api\V1\Client\PropertyRequest;
 use App\Http\Requests\Api\V1\Client\UpdatePropertyAvailabilityRequest;
+use App\Http\Resources\Api\V1\Client\BrokerResource;
 use App\Http\Resources\Api\V1\Client\CompanyResource;
 use App\Http\Resources\Api\V1\Client\PropertyResource;
+use App\Models\Broker;
 use App\Models\Company;
 use App\Models\Property;
 use App\Repositories\Contracts\PropertyContract;
@@ -76,6 +78,70 @@ class PropertyController extends BaseApiController
             ->getData(true);
 
         $paginated['counts'] = $this->repository->getCompanyFilterCounts($company->id);
+
+        return $this->respondWithArray([
+            'status' => 200,
+            'message' => __('Success'),
+            'data' => $paginated,
+        ]);
+    }
+
+    /**
+     * Broker Home.
+     *
+     * Return broker profile details, property statistics, and paginated broker properties ordered from newest to oldest.
+     */
+    public function brokerHome(): JsonResponse
+    {
+        $result = $this->propertyService->brokerHome(
+            user: request()->user(),
+            relations: $this->relations,
+            limit: (int) request('limit', 10)
+        );
+
+        return $this->respondWithArray([
+            'status' => 200,
+            'message' => __('Success'),
+            'data' => [
+                'broker' => new BrokerResource($result['broker']),
+                'stats' => $result['stats'],
+                'properties' => PropertyResource::collection($result['properties'])->response()->getData(true),
+            ],
+        ]);
+    }
+
+    /**
+     * List Broker Properties.
+     *
+     * Return paginated properties belonging to the authenticated broker with filter support and filter counts.
+     */
+    public function brokerIndex(): JsonResponse
+    {
+        $broker = $this->propertyService->resolveBroker(request()->user());
+
+        $this->conditions = [
+            'where' => [
+                'publisher_type' => Broker::class,
+                'publisher_id' => $broker->id,
+            ],
+        ];
+
+        $models = $this->repository->freshQuery()->search(
+            filters: request()->all(),
+            relations: $this->relations,
+            applyOrder: (bool) request('order', $this->order),
+            page: (bool) request('page', $this->page),
+            limit: (int) request('limit', 10),
+            orderBy: (string) request('orderBy', $this->orderBy),
+            conditions: $this->conditions
+        );
+
+        $paginated = PropertyResource::collection($models)
+            ->additional(['status' => 200])
+            ->response()
+            ->getData(true);
+
+        $paginated['counts'] = $this->repository->getPublisherFilterCounts(Broker::class, $broker->id);
 
         return $this->respondWithArray([
             'status' => 200,
