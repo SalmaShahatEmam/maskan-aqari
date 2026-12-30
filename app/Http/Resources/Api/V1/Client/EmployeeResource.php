@@ -23,6 +23,10 @@ class EmployeeResource extends JsonResource
             'status' => $this->status,
             'is_active' => (bool) $this->is_active,
             'invitation_sent_at' => $this->invitation_sent_at?->toISOString(),
+            'whatsapp_invitation' => $this->when(
+                !is_null($this->whatsapp_invitation),
+                fn () => $this->whatsapp_invitation
+            ),
             'properties_count' => $this->whenCounted('properties'),
             'user' => new UserClientResource($this->whenLoaded('user')),
             'company' => new CompanyResource($this->whenLoaded('company')),

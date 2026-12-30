@@ -17,7 +17,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 class EmployeeService
 {
     public function __construct(
-        private readonly EmployeeContract $repository
+        private readonly EmployeeContract $repository,
+        private readonly EmployeeWhatsAppInvitationService $whatsAppInvitationService
     ) {
     }
 
@@ -101,7 +102,10 @@ class EmployeeService
         // Temporarily disabled until SMTP is configured on the server
         // $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
 
-        return $employee->load($relations)->loadCount('properties');
+        $employee->load($relations)->loadCount('properties');
+        $employee->setAttribute('whatsapp_invitation', $this->whatsAppInvitationService->build($employee, $actor, $plainPassword));
+
+        return $employee;
     }
 
     public function update(User $actor, Employee $employee, array $validated, array $relations): Employee
@@ -189,7 +193,10 @@ class EmployeeService
         // Temporarily disabled until SMTP is configured on the server
         // $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
 
-        return $employee->load($relations)->loadCount('properties');
+        $employee->load($relations)->loadCount('properties');
+        $employee->setAttribute('whatsapp_invitation', $this->whatsAppInvitationService->build($employee, $actor, $plainPassword));
+
+        return $employee;
     }
 
     public function delete(User $actor, Employee $employee): void
