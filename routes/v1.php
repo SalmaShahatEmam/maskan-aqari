@@ -32,6 +32,7 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+Route::get('governorates', [LookupController::class, 'cities']);
 Route::get('cities', [LookupController::class, 'cities']);
 Route::get('locations', [LookupController::class, 'locations']);
 Route::get('compounds', [LookupController::class, 'compounds']);
