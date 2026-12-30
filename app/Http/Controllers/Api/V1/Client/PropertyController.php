@@ -89,14 +89,27 @@ class PropertyController extends BaseApiController
     /**
      * Broker Home.
      *
-     * Return broker profile details, property statistics, and paginated broker properties ordered from newest to oldest.
+     * Return broker profile details, unread notifications count, property statistics (mine + marketplace),
+     * and paginated properties including the broker's own properties and all published properties from companies,
+     * other brokers, and owners.
+     *
+     * Supports query filters: `scope` (`all` | `mine` | `others`), `mine` (`true`/`false`),
+     * `source` (`company` | `broker` | `owner`), `search`/`keyword`/`title`, `property_type`,
+     * `city_id`, `location_id`, `compound_id`, `availability_type`, `is_featured`, `limit`, `page`.
      */
     public function brokerHome(): JsonResponse
     {
+        $scope = (string) request('scope', 'all');
+        if (filter_var(request('mine', false), FILTER_VALIDATE_BOOLEAN)) {
+            $scope = 'mine';
+        }
+
         $result = $this->propertyService->brokerHome(
             user: request()->user(),
+            filters: request()->all(),
             relations: $this->relations,
-            limit: (int) request('limit', 10)
+            limit: (int) request('limit', 10),
+            scope: $scope
         );
 
         return $this->respondWithArray([
@@ -104,6 +117,7 @@ class PropertyController extends BaseApiController
             'message' => __('Success'),
             'data' => [
                 'broker' => new BrokerResource($result['broker']),
+                'unread_notifications_count' => $result['unread_notifications_count'],
                 'stats' => $result['stats'],
                 'properties' => PropertyResource::collection($result['properties'])->response()->getData(true),
             ],

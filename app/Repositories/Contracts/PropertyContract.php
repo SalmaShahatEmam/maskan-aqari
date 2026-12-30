@@ -46,4 +46,30 @@ interface PropertyContract extends BaseContract
         int $limit = 10,
         ?int $createdBy = null
     ): LengthAwarePaginator;
+
+    /**
+     * @return array{
+     *     total_properties: int,
+     *     my_properties_count: int,
+     *     other_properties_count: int,
+     *     available_properties: int,
+     *     unavailable_properties: int,
+     *     scheduled_properties: int,
+     *     featured_properties: int,
+     *     by_source: array{company: int, broker: int, owner: int}
+     * }
+     */
+    public function getBrokerHomeStats(int $brokerId): array;
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  array<int, string>  $relations
+     */
+    public function getBrokerHomeProperties(
+        int $brokerId,
+        array $filters = [],
+        array $relations = [],
+        int $limit = 10,
+        string $scope = 'all'
+    ): LengthAwarePaginator;
 }

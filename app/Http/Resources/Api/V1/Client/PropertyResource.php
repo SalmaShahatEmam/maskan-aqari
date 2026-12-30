@@ -24,6 +24,23 @@ class PropertyResource extends JsonResource
             'id' => $this->id,
             'publisher_type' => class_basename($this->publisher_type),
             'publisher_id' => $this->publisher_id,
+            'source' => strtolower(class_basename((string) $this->publisher_type)),
+            'source_label' => $this->resolveSourceLabel($request),
+            'publisher_contact' => $this->whenLoaded('publisher', function () {
+                if (! $this->publisher) {
+                    return null;
+                }
+
+                return [
+                    'name' => $this->publisher instanceof Broker
+                        ? ($this->publisher->display_name ?: $this->publisher->name)
+                        : $this->publisher->name,
+                    'mobile' => $this->publisher->mobile,
+                    'country_code' => $this->publisher->country_code,
+                    'whatsapp' => $this->publisher->whatsapp,
+                    'whatsapp_country_code' => $this->publisher->whatsapp_country_code,
+                ];
+            }),
             'publisher' => $this->whenLoaded('publisher', function () {
                 return match (true) {
                     $this->publisher instanceof Company => new CompanyResource($this->publisher),
@@ -101,9 +118,49 @@ class PropertyResource extends JsonResource
     {
         $user = $request->user();
 
-        return $user !== null
-            && $this->created_by !== null
-            && (int) $this->created_by === (int) $user->id;
+        if ($user === null) {
+            return false;
+        }
+
+        if ($this->created_by !== null && (int) $this->created_by === (int) $user->id) {
+            return true;
+        }
+
+        if (
+            $user->type === UserTypeEnum::BROKER
+            && in_array($this->publisher_type, [Broker::class, 'Broker'], true)
+        ) {
+            $brokerId = $user->broker()->value('id');
+
+            return $brokerId !== null && (int) $this->publisher_id === (int) $brokerId;
+        }
+
+        if (
+            $user->type === UserTypeEnum::OWNER
+            && in_array($this->publisher_type, [Owner::class, 'Owner'], true)
+        ) {
+            $ownerId = $user->owner()->value('id');
+
+            return $ownerId !== null && (int) $this->publisher_id === (int) $ownerId;
+        }
+
+        return false;
+    }
+
+    private function resolveSourceLabel(Request $request): string
+    {
+        $isAr = app()->getLocale() === 'ar';
+
+        if ($this->isMine($request)) {
+            return $isAr ? 'عقاري' : 'My Property';
+        }
+
+        return match (strtolower(class_basename((string) $this->publisher_type))) {
+            'company' => $isAr ? 'شركة' : 'Company',
+            'broker' => $isAr ? 'وسيط آخر' : 'Another Broker',
+            'owner' => $isAr ? 'مالك' : 'Owner',
+            default => (string) class_basename((string) $this->publisher_type),
+        };
     }
 
     private function canDelete(Request $request): bool

@@ -215,21 +215,44 @@ class PropertyService
     }
 
     /**
+     * @param  array<string, mixed>  $filters
      * @param  array<int, string>  $relations
-     * @return array{broker: Broker, stats: array{total_properties: int, available_properties: int, unavailable_properties: int, scheduled_properties: int, featured_properties: int}, properties: LengthAwarePaginator}
+     * @return array{
+     *     broker: Broker,
+     *     unread_notifications_count: int,
+     *     stats: array{
+     *         total_properties: int,
+     *         my_properties_count: int,
+     *         other_properties_count: int,
+     *         available_properties: int,
+     *         unavailable_properties: int,
+     *         scheduled_properties: int,
+     *         featured_properties: int,
+     *         by_source: array{company: int, broker: int, owner: int}
+     *     },
+     *     properties: LengthAwarePaginator
+     * }
      */
-    public function brokerHome(User $user, array $relations = [], int $limit = 10): array
-    {
+    public function brokerHome(
+        User $user,
+        array $filters = [],
+        array $relations = [],
+        int $limit = 10,
+        string $scope = 'all'
+    ): array {
         $broker = $this->resolveBroker($user)->loadMissing(['user']);
+        $normalizedScope = in_array($scope, ['all', 'mine', 'others'], true) ? $scope : 'all';
 
         return [
             'broker' => $broker,
-            'stats' => $this->repository->getPublisherStats(Broker::class, $broker->id),
-            'properties' => $this->repository->getPublisherProperties(
-                publisherType: Broker::class,
-                publisherId: $broker->id,
+            'unread_notifications_count' => $user->unreadNotifications()->count(),
+            'stats' => $this->repository->getBrokerHomeStats($broker->id),
+            'properties' => $this->repository->getBrokerHomeProperties(
+                brokerId: $broker->id,
+                filters: $filters,
                 relations: $relations,
-                limit: $limit
+                limit: $limit,
+                scope: $normalizedScope
             ),
         ];
     }
