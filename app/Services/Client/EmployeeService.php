@@ -98,7 +98,8 @@ class EmployeeService
             ]);
         });
 
-        $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
+        // Temporarily disabled until SMTP is configured on the server
+        // $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
 
         return $employee->load($relations)->loadCount('properties');
     }
@@ -185,7 +186,8 @@ class EmployeeService
             $employee->update(['invitation_sent_at' => now()]);
         });
 
-        $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
+        // Temporarily disabled until SMTP is configured on the server
+        // $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
 
         return $employee->load($relations)->loadCount('properties');
     }
