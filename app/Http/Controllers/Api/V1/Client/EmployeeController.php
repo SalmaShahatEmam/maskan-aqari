@@ -22,9 +22,19 @@ class EmployeeController extends BaseApiController
 
     public function index(): mixed
     {
+        $filters = request()->only(['keyword', 'is_active', 'status', 'role_slug']);
+
+        if (empty($filters['keyword']) && request()->filled('search')) {
+            $filters['keyword'] = request('search');
+        }
+
+        if (empty($filters['role_slug']) && request()->filled('role')) {
+            $filters['role_slug'] = request('role');
+        }
+
         $result = $this->employeeService->list(
             actor: request()->user(),
-            filters: request()->only(['keyword', 'is_active', 'status', 'role_slug']),
+            filters: $filters,
             relations: $this->relations,
             limit: (int) request('limit', 10)
         );
