@@ -3,7 +3,9 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CompoundResource\Pages;
+use App\Models\City;
 use App\Models\Compound;
+use App\Models\Location;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -53,15 +55,35 @@ class CompoundResource extends Resource
                             ->maxLength(190),
                         Forms\Components\Select::make('city_id')
                             ->label($isAr ? 'المدينة' : 'City')
-                            ->relationship('city', 'id')
-                            ->getOptionLabelFromRecordUsing(fn ($record): string => (string) ($record->name ?? $record->id))
+                            ->options(fn (): array => City::query()
+                                ->get()
+                                ->mapWithKeys(fn (City $city): array => [
+                                    $city->id => (string) ($city->getTranslation('name', app()->getLocale(), false)
+                                        ?: $city->getTranslation('name', 'en', false)
+                                        ?: $city->id),
+                                ])
+                                ->all())
                             ->searchable()
                             ->preload()
+                            ->live()
+                            ->afterStateUpdated(fn (Forms\Set $set) => $set('location_id', null))
                             ->nullable(),
                         Forms\Components\Select::make('location_id')
                             ->label($isAr ? 'المنطقة / الحي' : 'Location / District')
-                            ->relationship('location', 'id')
-                            ->getOptionLabelFromRecordUsing(fn ($record): string => (string) ($record->name ?? $record->id))
+                            ->options(function (Forms\Get $get): array {
+                                $locale = app()->getLocale();
+                                $cityId = $get('city_id');
+
+                                return Location::query()
+                                    ->when($cityId, fn (Builder $query) => $query->where('city_id', $cityId))
+                                    ->get()
+                                    ->mapWithKeys(fn (Location $location): array => [
+                                        $location->id => (string) ($location->getTranslation('name', $locale, false)
+                                            ?: $location->getTranslation('name', 'en', false)
+                                            ?: $location->id),
+                                    ])
+                                    ->all();
+                            })
                             ->searchable()
                             ->preload()
                             ->nullable(),
