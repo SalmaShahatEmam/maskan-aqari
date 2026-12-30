@@ -23,6 +23,8 @@ class EmployeeWhatsAppInvitationService
         'company-profile-edit' => 'تعديل بيانات الشركة',
     ];
 
+    private const DIVIDER = '──────────────';
+
     /**
      * Build a ready-to-share WhatsApp invitation payload (wa.me URL + message).
      *
@@ -33,39 +35,55 @@ class EmployeeWhatsAppInvitationService
         $inviter->loadMissing(['company', 'ownedCompany']);
         $company = $employee->company ?? $inviter->company ?? $inviter->ownedCompany;
 
-        $companyName = $company?->name ?: config('app.name');
+        $companyName = trim((string) ($company?->name ?: config('app.name')));
         $companyLogo = $company?->logo_url ?: null;
-        $inviterName = $inviter->name ?: ($company?->name ?: $inviter->email);
+        $inviterName = trim((string) ($inviter->name ?: ''));
 
         $roleLabel = $employee->role_slug === Role::ROLE_COMPANY_MANAGER
             ? 'مدير شركة (صلاحيات كاملة)'
             : 'موظف شركة (صلاحيات محدودة)';
 
         $permissionLines = $this->resolvePermissionLabels($employee);
-        $formattedPermissions = implode("\n", array_map(fn (string $label) => "✅ {$label}", $permissionLines));
+        $formattedPermissions = implode("\n", array_map(fn (string $label) => "- {$label}", $permissionLines));
 
         $lines = [
-            "مرحباً {$employee->name}، أهلاً بك معنا في فريق عمل *{$companyName}* 🎉",
+            "مرحباً *{$employee->name}*،",
             '',
-            "تمت دعوتك للانضمام إلى المنصة بواسطة *{$inviterName}*.",
+            "أهلاً بك معنا في فريق عمل *{$companyName}*.",
+            $inviterName !== '' && $inviterName !== $companyName
+                ? "تمت دعوتك للانضمام إلى المنصة بواسطة *{$inviterName}*."
+                : 'تمت دعوتك للانضمام إلى حساب الشركة على المنصة.',
         ];
 
         if ($companyLogo) {
-            $lines[] = "🖼️ شعار الشركة: {$companyLogo}";
+            $lines[] = '';
+            $lines[] = 'شعار الشركة:';
+            $lines[] = $companyLogo;
         }
 
         $lines = array_merge($lines, [
             '',
-            '🔐 *بيانات تسجيل الدخول:*',
-            "• البريد الإلكتروني: {$employee->email}",
-            "• كلمة المرور: {$plainPassword}",
+            self::DIVIDER,
             '',
-            "👤 *الدور الوظيفي:* {$roleLabel}",
+            '*بيانات تسجيل الدخول:*',
             '',
-            '📋 *الصلاحيات المتاحة لك:*',
+            'البريد الإلكتروني:',
+            $employee->email,
+            '',
+            'كلمة المرور:',
+            $plainPassword,
+            '',
+            self::DIVIDER,
+            '',
+            '*الدور الوظيفي:*',
+            $roleLabel,
+            '',
+            '*الصلاحيات المتاحة لك:*',
             $formattedPermissions,
             '',
-            'نتمنى لك تجربة عمل موفقة مع فريقنا! 🚀',
+            self::DIVIDER,
+            '',
+            'نتمنى لك تجربة عمل موفقة مع فريقنا.',
             'يرجى تغيير كلمة المرور بعد أول تسجيل دخول للحفاظ على أمان حسابك.',
         ]);
 
