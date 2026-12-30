@@ -192,6 +192,7 @@ class PropertiesRelationManager extends RelationManager
 
         return [
             PropertyTypeEnum::APARTMENT->value => $isAr ? 'شقة' : 'Apartment',
+            PropertyTypeEnum::HOTEL_APARTMENT->value => $isAr ? 'شقة فندقية' : 'Hotel Apartment',
             PropertyTypeEnum::VILLA->value => $isAr ? 'فيلا' : 'Villa',
             PropertyTypeEnum::DUPLEX->value => $isAr ? 'دوبلكس' : 'Duplex',
             PropertyTypeEnum::PENTHOUSE->value => $isAr ? 'بنتهاوس' : 'Penthouse',

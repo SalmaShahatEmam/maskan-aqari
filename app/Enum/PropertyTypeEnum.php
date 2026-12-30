@@ -5,6 +5,7 @@ namespace App\Enum;
 enum PropertyTypeEnum: string
 {
     case APARTMENT = 'apartment';
+    case HOTEL_APARTMENT = 'hotel_apartment';
     case VILLA = 'villa';
     case DUPLEX = 'duplex';
     case PENTHOUSE = 'penthouse';

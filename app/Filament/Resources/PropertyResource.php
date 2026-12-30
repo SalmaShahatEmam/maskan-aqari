@@ -98,8 +98,14 @@ class PropertyResource extends Resource
                         Infolists\Components\TextEntry::make('compound_name')
                             ->label($isAr ? 'الكمبوند' : 'Compound')
                             ->placeholder('—'),
+                        Infolists\Components\TextEntry::make('property_code')
+                            ->label($isAr ? 'كود العقار' : 'Property Code')
+                            ->placeholder('—'),
                         Infolists\Components\TextEntry::make('building_number')
                             ->label($isAr ? 'رقم المبنى' : 'Building No.')
+                            ->placeholder('—'),
+                        Infolists\Components\TextEntry::make('door_password')
+                            ->label($isAr ? 'كلمة سر الباب' : 'Door Password')
                             ->placeholder('—'),
                         Infolists\Components\TextEntry::make('address')
                             ->label($isAr ? 'العنوان' : 'Address')
@@ -172,6 +178,10 @@ class PropertyResource extends Resource
                                     ->label($isAr ? 'عنوان العقار' : 'Title')
                                     ->required()
                                     ->maxLength(255),
+                                Forms\Components\TextInput::make('property_code')
+                                    ->label($isAr ? 'كود العقار' : 'Property Code')
+                                    ->nullable()
+                                    ->maxLength(100),
                                 Forms\Components\Select::make('property_type')
                                     ->label($isAr ? 'نوع العقار' : 'Property Type')
                                     ->options(self::propertyTypeOptions())
@@ -230,12 +240,23 @@ class PropertyResource extends Resource
                                     ->label($isAr ? 'الحي' : 'District')
                                     ->required()
                                     ->maxLength(190),
+                                Forms\Components\Select::make('compound_id')
+                                    ->label($isAr ? 'الكمبوند (من القائمة)' : 'Compound')
+                                    ->relationship('compound', 'id')
+                                    ->getOptionLabelFromRecordUsing(fn ($record): string => (string) ($record->name ?? $record->id))
+                                    ->searchable()
+                                    ->preload()
+                                    ->nullable(),
                                 Forms\Components\TextInput::make('compound_name')
                                     ->label($isAr ? 'اسم الكمبوند' : 'Compound Name')
                                     ->nullable()
                                     ->maxLength(190),
                                 Forms\Components\TextInput::make('building_number')
                                     ->label($isAr ? 'رقم المبنى' : 'Building Number')
+                                    ->nullable()
+                                    ->maxLength(100),
+                                Forms\Components\TextInput::make('door_password')
+                                    ->label($isAr ? 'كلمة سر الباب' : 'Door Password')
                                     ->nullable()
                                     ->maxLength(100),
                                 Forms\Components\TextInput::make('address')
@@ -567,6 +588,7 @@ class PropertyResource extends Resource
 
         return [
             PropertyTypeEnum::APARTMENT->value => $isAr ? 'شقة' : 'Apartment',
+            PropertyTypeEnum::HOTEL_APARTMENT->value => $isAr ? 'شقة فندقية' : 'Hotel Apartment',
             PropertyTypeEnum::VILLA->value => $isAr ? 'فيلا' : 'Villa',
             PropertyTypeEnum::DUPLEX->value => $isAr ? 'دوبلكس' : 'Duplex',
             PropertyTypeEnum::PENTHOUSE->value => $isAr ? 'بنتهاوس' : 'Penthouse',

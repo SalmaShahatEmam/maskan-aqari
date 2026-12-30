@@ -10,9 +10,10 @@ class LocationResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            "code" => $this->code,
+            'city_id' => $this->city_id,
+            'code' => $this->code,
             'name' => $this->name,
-            'is_active' => $this->is_active,
+            'is_active' => (bool) $this->is_active,
             'created_at' => $this->created_at,
         ];
     }

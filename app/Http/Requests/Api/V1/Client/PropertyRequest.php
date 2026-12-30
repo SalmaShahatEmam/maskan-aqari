@@ -24,15 +24,18 @@ class PropertyRequest extends FormRequest
         return [
             // Step 1: Basic info
             'title' => [$requiredOrSometimes, 'string', 'min:3', 'max:255'],
+            'property_code' => ['nullable', 'string', 'max:100'],
             'property_type' => [$requiredOrSometimes, Rule::enum(PropertyTypeEnum::class)],
             'description' => ['nullable', 'string', 'max:5000'],
 
             // Step 2: Location
             'city_id' => ['nullable', 'exists:cities,id'],
             'location_id' => ['nullable', 'exists:locations,id'],
+            'compound_id' => ['nullable', 'integer', 'exists:compounds,id'],
             'compound_name' => ['nullable', 'string', 'max:190'],
             'district' => [$requiredOrSometimes, 'string', 'max:190'],
             'building_number' => ['nullable', 'string', 'max:100'],
+            'door_password' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
@@ -82,6 +85,8 @@ class PropertyRequest extends FormRequest
             ],
             'gallery' => ['nullable', 'array', 'max:10'],
             'gallery.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'remove_gallery_ids' => ['nullable', 'array'],
+            'remove_gallery_ids.*' => ['integer'],
         ];
     }
 

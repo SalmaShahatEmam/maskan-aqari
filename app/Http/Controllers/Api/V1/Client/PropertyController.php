@@ -22,7 +22,7 @@ class PropertyController extends BaseApiController
         private readonly PropertyService $propertyService
     ) {
         parent::__construct($repository, PropertyResource::class, 'properties');
-        $this->relations = ['city', 'location', 'amenities', 'publisher', 'employee', 'createdBy'];
+        $this->relations = ['city', 'location', 'compound', 'amenities', 'publisher', 'employee', 'createdBy'];
     }
 
     /**
@@ -180,6 +180,22 @@ class PropertyController extends BaseApiController
             $request->user(),
             $property,
             $request->validated()
+        );
+
+        return $this->respondWithModel($property);
+    }
+
+    /**
+     * Delete Single Gallery Image.
+     *
+     * Remove a single image from a property's gallery by its media ID.
+     */
+    public function deleteGalleryImage(Property $property, int $mediaId): JsonResponse
+    {
+        $property = $this->propertyService->deleteGalleryImage(
+            request()->user(),
+            $property,
+            $mediaId
         );
 
         return $this->respondWithModel($property);

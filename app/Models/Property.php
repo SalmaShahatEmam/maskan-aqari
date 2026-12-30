@@ -31,13 +31,16 @@ class Property extends Model implements HasMedia
         'created_by',
         'employee_id',
         'title',
+        'property_code',
         'property_type',
         'description',
         'city_id',
         'location_id',
+        'compound_id',
         'compound_name',
         'district',
         'building_number',
+        'door_password',
         'address',
         'latitude',
         'longitude',
@@ -65,6 +68,7 @@ class Property extends Model implements HasMedia
         'finishing_type' => FinishingTypeEnum::class,
         'availability_type' => AvailabilityTypeEnum::class,
         'status' => PropertyStatusEnum::class,
+        'compound_id' => 'integer',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
         'area_size' => 'decimal:2',
@@ -86,9 +90,11 @@ class Property extends Model implements HasMedia
         'title',
         'keyword',
         'search',
+        'property_code',
         'property_type',
         'city_id',
         'location_id',
+        'compound_id',
         'district',
         'bedrooms',
         'bathrooms',
@@ -138,12 +144,23 @@ class Property extends Model implements HasMedia
 
         return $query->where(function (Builder $q) use ($term): void {
             $q->where('title', 'LIKE', "%{$term}%")
+                ->orWhere('property_code', 'LIKE', "%{$term}%")
                 ->orWhere('compound_name', 'LIKE', "%{$term}%")
                 ->orWhere('district', 'LIKE', "%{$term}%")
                 ->orWhereHas('employee', function (Builder $employeeQuery) use ($term): void {
                     $employeeQuery->where('name', 'LIKE', "%{$term}%");
                 });
         });
+    }
+
+    public function scopeOfProperty_code(Builder $query, string $code): Builder
+    {
+        return $query->where('property_code', 'LIKE', "%{$code}%");
+    }
+
+    public function scopeOfCompound_id(Builder $query, mixed $compoundId): Builder
+    {
+        return $query->where('compound_id', $compoundId);
     }
 
     public function scopeOfProperty_type(Builder $query, string $type): Builder
@@ -268,6 +285,11 @@ class Property extends Model implements HasMedia
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'location_id');
+    }
+
+    public function compound(): BelongsTo
+    {
+        return $this->belongsTo(Compound::class, 'compound_id');
     }
 
     public function amenities(): BelongsToMany

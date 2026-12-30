@@ -43,15 +43,22 @@ class PropertyResource extends JsonResource
             'employee_id' => $this->employee_id,
             'employee' => new EmployeeResource($this->whenLoaded('employee')),
             'title' => $this->title,
+            'property_code' => $this->property_code,
             'property_type' => $this->property_type instanceof PropertyTypeEnum
                 ? $this->property_type->value
                 : $this->property_type,
             'description' => $this->description,
             'city' => new CityResource($this->whenLoaded('city')),
             'location' => new LocationResource($this->whenLoaded('location')),
+            'compound_id' => $this->compound_id,
+            'compound' => new CompoundResource($this->whenLoaded('compound')),
             'compound_name' => $this->compound_name,
             'district' => $this->district,
             'building_number' => $this->building_number,
+            'door_password' => $this->when(
+                $this->canViewSensitiveFields($request),
+                $this->door_password
+            ),
             'address' => $this->address,
             'latitude' => $this->latitude !== null ? (float) $this->latitude : null,
             'longitude' => $this->longitude !== null ? (float) $this->longitude : null,
@@ -123,5 +130,47 @@ class PropertyResource extends JsonResource
 
         return $this->isMine($request)
             || ($user->type === UserTypeEnum::COMPANY_OWNER && $belongsToSameCompany);
+    }
+
+    private function canViewSensitiveFields(Request $request): bool
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return false;
+        }
+
+        if ($user->type === UserTypeEnum::ADMIN || $this->isMine($request)) {
+            return true;
+        }
+
+        if (
+            in_array($user->type, UserTypeEnum::companyTypes(), true)
+            && in_array($this->publisher_type, [Company::class, 'Company'], true)
+        ) {
+            $companyId = $user->company_id ?? $user->ownedCompany()->value('id');
+
+            return $companyId !== null && (int) $this->publisher_id === (int) $companyId;
+        }
+
+        if (
+            $user->type === UserTypeEnum::BROKER
+            && in_array($this->publisher_type, [Broker::class, 'Broker'], true)
+        ) {
+            $brokerId = $user->broker()->value('id');
+
+            return $brokerId !== null && (int) $this->publisher_id === (int) $brokerId;
+        }
+
+        if (
+            $user->type === UserTypeEnum::OWNER
+            && in_array($this->publisher_type, [Owner::class, 'Owner'], true)
+        ) {
+            $ownerId = $user->owner()->value('id');
+
+            return $ownerId !== null && (int) $this->publisher_id === (int) $ownerId;
+        }
+
+        return false;
     }
 }

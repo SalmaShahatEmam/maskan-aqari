@@ -148,12 +148,15 @@ class AppServiceProvider extends ServiceProvider
                     Str::startsWith($path, 'company/commission-plans') => '06. Company Commission Plans',
                     Str::startsWith($path, 'company/') => '04. Company',
                     Str::startsWith($path, 'properties') => '07. Properties',
-                    Str::startsWith($path, 'amenities') => '08. Amenities',
-                    Str::startsWith($path, 'faqs') => '09. FAQs',
-                    Str::startsWith($path, 'privacy-policy') => '10. Privacy Policy',
-                    Str::startsWith($path, 'items') => '11. Items',
-                    Str::startsWith($path, 'orders'), Str::startsWith($path, 'payment-methods') => '12. Orders & Checkout',
-                    Str::startsWith($path, 'webhooks/') => '13. Webhooks',
+                    Str::startsWith($path, 'cities'),
+                    Str::startsWith($path, 'locations'),
+                    Str::startsWith($path, 'compounds') => '08. Lookups (Cities, Locations, Compounds)',
+                    Str::startsWith($path, 'amenities') => '09. Amenities',
+                    Str::startsWith($path, 'faqs') => '10. FAQs',
+                    Str::startsWith($path, 'privacy-policy') => '11. Privacy Policy',
+                    Str::startsWith($path, 'items') => '12. Items',
+                    Str::startsWith($path, 'orders'), Str::startsWith($path, 'payment-methods') => '13. Orders & Checkout',
+                    Str::startsWith($path, 'webhooks/') => '14. Webhooks',
                     default => $routeInfo->isClassBased()
                         ? Str::of(class_basename($routeInfo->className()))
                             ->replaceLast('Controller', '')

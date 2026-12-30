@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Client\CompanyProfileController;
 use App\Http\Controllers\Api\V1\Client\EmployeeController;
 use App\Http\Controllers\Api\V1\Client\FaqController;
 use App\Http\Controllers\Api\V1\Client\ItemController;
+use App\Http\Controllers\Api\V1\Client\LookupController;
 use App\Http\Controllers\Api\V1\Client\OrderController;
 use App\Http\Controllers\Api\V1\Client\PrivacyPolicyController;
 use App\Http\Controllers\Api\V1\Client\PropertyController;
@@ -30,6 +31,9 @@ Route::prefix('auth')->group(function () {
     });
 });
 
+Route::get('cities', [LookupController::class, 'cities']);
+Route::get('locations', [LookupController::class, 'locations']);
+Route::get('compounds', [LookupController::class, 'compounds']);
 Route::get('amenities', [AmenityController::class, 'index']);
 Route::get('faqs', [FaqController::class, 'index']);
 Route::get('privacy-policy', [PrivacyPolicyController::class, 'index']);
@@ -71,6 +75,8 @@ Route::middleware(['auth:api'])->group(function () {
     Route::post('properties', [PropertyController::class, 'store']);
     Route::match(['put', 'patch'], 'properties/{property}', [PropertyController::class, 'update']);
     Route::patch('properties/{property}/availability', [PropertyController::class, 'updateAvailability']);
+    Route::delete('properties/{property}/gallery/{mediaId}', [PropertyController::class, 'deleteGalleryImage'])
+        ->whereNumber('mediaId');
     Route::delete('properties/{property}', [PropertyController::class, 'destroy']);
 
     Route::get('items', [ItemController::class, 'index']);

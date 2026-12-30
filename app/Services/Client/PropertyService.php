@@ -8,6 +8,7 @@ use App\Enum\UserTypeEnum;
 use App\Http\Requests\Api\V1\Client\PropertyRequest;
 use App\Models\Broker;
 use App\Models\Company;
+use App\Models\Compound;
 use App\Models\Property;
 use App\Models\Role;
 use App\Models\User;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class PropertyService
 {
@@ -67,7 +69,11 @@ class PropertyService
 
         $validated = $request->validated();
         $amenities = $validated['amenities'] ?? [];
-        $data = Arr::except($validated, ['amenities', 'cover', 'gallery']);
+        $data = Arr::except($validated, ['amenities', 'cover', 'gallery', 'remove_gallery_ids']);
+
+        if (! empty($data['compound_id']) && blank($data['compound_name'] ?? null)) {
+            $data['compound_name'] = Compound::find($data['compound_id'])?->name;
+        }
 
         foreach (['is_featured', 'currency', 'availability_type', 'status'] as $nonNullableField) {
             if (array_key_exists($nonNullableField, $data) && $data[$nonNullableField] === null) {
@@ -111,7 +117,12 @@ class PropertyService
         $validated = $request->validated();
         $hasAmenities = array_key_exists('amenities', $validated);
         $amenities = $validated['amenities'] ?? [];
-        $data = Arr::except($validated, ['amenities', 'cover', 'gallery']);
+        $removeGalleryIds = array_values(array_filter(array_map('intval', $validated['remove_gallery_ids'] ?? [])));
+        $data = Arr::except($validated, ['amenities', 'cover', 'gallery', 'remove_gallery_ids']);
+
+        if (! empty($data['compound_id']) && blank($data['compound_name'] ?? null)) {
+            $data['compound_name'] = Compound::find($data['compound_id'])?->name;
+        }
 
         foreach (['is_featured', 'currency', 'availability_type', 'status'] as $nonNullableField) {
             if (array_key_exists($nonNullableField, $data) && $data[$nonNullableField] === null) {
@@ -119,7 +130,7 @@ class PropertyService
             }
         }
 
-        return DB::transaction(function () use ($request, $property, $data, $hasAmenities, $amenities) {
+        return DB::transaction(function () use ($request, $property, $data, $hasAmenities, $amenities, $removeGalleryIds) {
             if (!empty($data)) {
                 $property->update($data);
             }
@@ -128,10 +139,41 @@ class PropertyService
                 $property->amenities()->sync($amenities);
             }
 
+            if (! empty($removeGalleryIds)) {
+                $property->media()
+                    ->where('collection_name', 'gallery')
+                    ->whereIn('id', $removeGalleryIds)
+                    ->get()
+                    ->each
+                    ->delete();
+            }
+
             $this->syncMedia($property, $request);
 
-            return $property;
+            return $property->fresh();
         });
+    }
+
+    public function deleteGalleryImage(User $user, Property $property, int $mediaId): Property
+    {
+        $publisher = $this->resolvePublisher($user);
+
+        if (! $this->ownsProperty($publisher, $property)) {
+            throw new AccessDeniedHttpException(__('Forbidden'));
+        }
+
+        $media = $property->media()
+            ->where('collection_name', 'gallery')
+            ->where('id', $mediaId)
+            ->first();
+
+        if (! $media) {
+            throw new NotFoundHttpException(__('Not Found'));
+        }
+
+        $media->delete();
+
+        return $property->fresh();
     }
 
     public function delete(User $user, Property $property): void
