@@ -22,6 +22,10 @@ class EmployeeResource extends JsonResource
             'role' => $this->role_slug,
             'status' => $this->status,
             'is_active' => (bool) $this->is_active,
+            'temporary_password' => $this->when(
+                ! empty($this->temporary_password),
+                $this->temporary_password
+            ),
             'invitation_sent_at' => $this->invitation_sent_at?->toISOString(),
             'whatsapp_invitation' => $this->when(
                 !is_null($this->whatsapp_invitation),

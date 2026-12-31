@@ -103,6 +103,7 @@ class EmployeeService
         // $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
 
         $employee->load($relations)->loadCount('properties');
+        $employee->setAttribute('temporary_password', $plainPassword);
         $employee->setAttribute('whatsapp_invitation', $this->whatsAppInvitationService->build($employee, $actor, $plainPassword));
 
         return $employee;
@@ -194,6 +195,7 @@ class EmployeeService
         // $this->sendInvitationEmail($employee, $actor->company?->name ?? config('app.name'), $plainPassword);
 
         $employee->load($relations)->loadCount('properties');
+        $employee->setAttribute('temporary_password', $plainPassword);
         $employee->setAttribute('whatsapp_invitation', $this->whatsAppInvitationService->build($employee, $actor, $plainPassword));
 
         return $employee;
