@@ -52,6 +52,7 @@ class SettingsPage extends Page implements HasForms
         $general = Setting::query()->where('key', 'general')->first()?->value ?? [];
         $contact = Setting::query()->where('key', 'contact')->first()?->value ?? [];
         $app = Setting::query()->where('key', 'app')->first()?->value ?? [];
+        $terms = Setting::query()->where('key', 'terms-and-conditions')->first()?->value ?? [];
 
         $this->form->fill([
             'app_name_ar' => $general['app_name_ar'] ?? 'مسكن',
@@ -70,6 +71,9 @@ class SettingsPage extends Page implements HasForms
             'ios_url' => $app['ios_url'] ?? '',
             'min_app_version' => $app['min_app_version'] ?? '1.0.0',
             'maintenance_mode' => (bool) ($app['maintenance_mode'] ?? false),
+
+            'terms_ar' => is_array($terms) ? ($terms['ar'] ?? '') : '',
+            'terms_en' => is_array($terms) ? ($terms['en'] ?? '') : '',
         ]);
     }
 
@@ -159,6 +163,16 @@ class SettingsPage extends Page implements HasForms
                                     ->helperText($isAr ? 'تنبيه المستخدمين بأن التطبيق تحت الصيانة المؤقتة.' : 'Flag the app as temporarily under maintenance.')
                                     ->inline(false),
                             ]),
+                        Forms\Components\Tabs\Tab::make($isAr ? 'الشروط والأحكام' : 'Terms & Conditions')
+                            ->icon('heroicon-o-document-text')
+                            ->schema([
+                                Forms\Components\Textarea::make('terms_ar')
+                                    ->label($isAr ? 'الشروط والأحكام (عربي)' : 'Terms & Conditions (Arabic)')
+                                    ->rows(8),
+                                Forms\Components\Textarea::make('terms_en')
+                                    ->label($isAr ? 'الشروط والأحكام (إنجليزي)' : 'Terms & Conditions (English)')
+                                    ->rows(8),
+                            ]),
                     ]),
             ])
             ->statePath('data');
@@ -205,6 +219,17 @@ class SettingsPage extends Page implements HasForms
                     'ios_url' => $state['ios_url'] ?? '',
                     'min_app_version' => $state['min_app_version'] ?? '1.0.0',
                     'maintenance_mode' => (bool) ($state['maintenance_mode'] ?? false),
+                ],
+            ],
+        );
+
+        Setting::query()->updateOrCreate(
+            ['key' => 'terms-and-conditions'],
+            [
+                'name' => 'terms-and-conditions',
+                'value' => [
+                    'ar' => $state['terms_ar'] ?? '',
+                    'en' => $state['terms_en'] ?? '',
                 ],
             ],
         );

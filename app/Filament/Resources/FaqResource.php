@@ -129,6 +129,16 @@ class FaqResource extends Resource
                     ->color('info')
                     ->placeholder('—')
                     ->toggleable(),
+                Tables\Columns\TextColumn::make('helpful_feedbacks_count')
+                    ->label($isAr ? 'مفيدة' : 'Helpful')
+                    ->badge()
+                    ->color('success')
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('not_helpful_feedbacks_count')
+                    ->label($isAr ? 'غير مفيدة' : 'Not Helpful')
+                    ->badge()
+                    ->color('danger')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('sort_order')
                     ->label($isAr ? 'الترتيب' : 'Order')
                     ->badge()
@@ -158,6 +168,15 @@ class FaqResource extends Resource
             ])
             ->defaultSort('sort_order', 'asc')
             ->reorderable('sort_order');
+    }
+
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getEloquentQuery()
+            ->withCount([
+                'feedbacks as helpful_feedbacks_count' => fn ($q) => $q->where('is_helpful', true),
+                'feedbacks as not_helpful_feedbacks_count' => fn ($q) => $q->where('is_helpful', false),
+            ]);
     }
 
     public static function getPages(): array
