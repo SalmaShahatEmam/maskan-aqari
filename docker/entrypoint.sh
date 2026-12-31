@@ -20,6 +20,8 @@ if [ "${SKIP_BOOT_TASKS:-false}" != "true" ]; then
     if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
         echo "Running migrations..."
         php artisan migrate --force
+        echo "Seeding amenities..."
+        php artisan db:seed --class=AmenitySeeder --force
     fi
 
     # Rebuild Laravel & Filament caches for production performance
