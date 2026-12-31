@@ -34,6 +34,7 @@ class Property extends Model implements HasMedia
         'property_code',
         'property_type',
         'description',
+        'governorate_id',
         'city_id',
         'location_id',
         'compound_id',
@@ -275,6 +276,11 @@ class Property extends Model implements HasMedia
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'employee_id');
+    }
+
+    public function governorate(): BelongsTo
+    {
+        return $this->belongsTo(Governorate::class, 'governorate_id');
     }
 
     public function city(): BelongsTo

@@ -18,6 +18,7 @@ class Compound extends Model
 
     protected $fillable = [
         'name',
+        'governorate_id',
         'city_id',
         'location_id',
         'is_active',
@@ -27,6 +28,7 @@ class Compound extends Model
 
     protected $casts = [
         'name' => 'array',
+        'governorate_id' => 'integer',
         'city_id' => 'integer',
         'location_id' => 'integer',
         'is_active' => 'boolean',
@@ -34,10 +36,16 @@ class Compound extends Model
 
     protected array $filters = [
         'name',
+        'governorate_id',
         'city_id',
         'location_id',
         'is_active',
     ];
+
+    public function scopeOfGovernorate_id(Builder $query, mixed $governorateId): Builder
+    {
+        return $query->where('governorate_id', $governorateId);
+    }
 
     public function scopeOfName(Builder $query, string $name): Builder
     {
@@ -60,6 +68,11 @@ class Compound extends Model
     public function scopeOfIs_active(Builder $query, mixed $isActive): Builder
     {
         return $query->where('is_active', filter_var($isActive, FILTER_VALIDATE_BOOLEAN));
+    }
+
+    public function governorate(): BelongsTo
+    {
+        return $this->belongsTo(Governorate::class, 'governorate_id');
     }
 
     public function city(): BelongsTo

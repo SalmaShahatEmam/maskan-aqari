@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\CompoundResource\Pages;
 use App\Models\City;
 use App\Models\Compound;
+use App\Models\Governorate;
 use App\Models\Location;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -18,6 +19,8 @@ class CompoundResource extends Resource
     protected static ?string $model = Compound::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-home-modern';
+
+    protected static ?string $navigationGroup = 'properties';
 
     protected static ?int $navigationSort = 7;
 
@@ -53,9 +56,28 @@ class CompoundResource extends Resource
                             ->label($isAr ? 'اسم الكمبوند (إنجليزي)' : 'Name (English)')
                             ->required()
                             ->maxLength(190),
+                        Forms\Components\Select::make('governorate_id')
+                            ->label($isAr ? 'المحافظة' : 'Governorate')
+                            ->options(fn (): array => Governorate::query()
+                                ->orderBy('id')
+                                ->get()
+                                ->mapWithKeys(fn (Governorate $gov): array => [
+                                    $gov->id => (string) ($gov->getTranslation('name', app()->getLocale(), false)
+                                        ?: $gov->getTranslation('name', 'en', false)
+                                        ?: $gov->id),
+                                ])
+                                ->all())
+                            ->live()
+                            ->afterStateUpdated(function (Forms\Set $set): void {
+                                $set('city_id', null);
+                                $set('location_id', null);
+                            })
+                            ->nullable(),
                         Forms\Components\Select::make('city_id')
                             ->label($isAr ? 'المدينة' : 'City')
-                            ->options(fn (): array => City::query()
+                            ->options(fn (Forms\Get $get): array => City::query()
+                                ->when($get('governorate_id'), fn (Builder $query, $govId) => $query->where('governorate_id', $govId))
+                                ->orderBy('id')
                                 ->get()
                                 ->mapWithKeys(fn (City $city): array => [
                                     $city->id => (string) ($city->getTranslation('name', app()->getLocale(), false)
@@ -74,6 +96,7 @@ class CompoundResource extends Resource
 
                                 return Location::query()
                                     ->when($cityId, fn (Builder $query) => $query->where('city_id', $cityId))
+                                    ->orderBy('id')
                                     ->get()
                                     ->mapWithKeys(fn (Location $location): array => [
                                         $location->id => (string) ($location->getTranslation('name', $locale, false)
@@ -82,8 +105,6 @@ class CompoundResource extends Resource
                                     ])
                                     ->all();
                             })
-                            ->searchable()
-                            ->preload()
                             ->nullable(),
                         Forms\Components\Toggle::make('is_active')
                             ->label($isAr ? 'مفعل' : 'Active')
@@ -110,11 +131,14 @@ class CompoundResource extends Resource
                     ->label($isAr ? 'الاسم (إنجليزي)' : 'Name (EN)')
                     ->state(fn (Compound $record): ?string => $record->getTranslation('name', 'en', false))
                     ->searchable(query: fn (Builder $query, string $search) => $query->where('name->en', 'LIKE', "%{$search}%")),
+                Tables\Columns\TextColumn::make('governorate.name')
+                    ->label($isAr ? 'المحافظة' : 'Governorate')
+                    ->placeholder('—'),
                 Tables\Columns\TextColumn::make('city.name')
                     ->label($isAr ? 'المدينة' : 'City')
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('location.name')
-                    ->label($isAr ? 'المنطقة' : 'Location')
+                    ->label($isAr ? 'المنطقة / الحي' : 'District')
                     ->placeholder('—'),
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label($isAr ? 'مفعل' : 'Active')
@@ -138,7 +162,7 @@ class CompoundResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['city', 'location']);
+        return parent::getEloquentQuery()->with(['governorate', 'city', 'location']);
     }
 
     public static function getPages(): array
