@@ -66,6 +66,8 @@ class PropertyResource extends JsonResource
                 ? $this->property_type->value
                 : $this->property_type,
             'description' => $this->description,
+            'governorate_id' => $this->governorate_id,
+            'governorate' => new GovernorateResource($this->whenLoaded('governorate')),
             'city' => new CityResource($this->whenLoaded('city')),
             'location' => new LocationResource($this->whenLoaded('location')),
             'compound_id' => $this->compound_id,

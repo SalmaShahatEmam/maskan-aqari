@@ -17,7 +17,7 @@ class SavedPropertyController extends Controller
     /**
      * @var array<int, string>
      */
-    private array $relations = ['city', 'location', 'compound', 'amenities', 'publisher', 'employee', 'createdBy'];
+    private array $relations = ['governorate', 'city', 'location', 'compound', 'amenities', 'publisher', 'employee', 'createdBy'];
 
     public function __construct(
         private readonly SavedPropertyService $savedPropertyService

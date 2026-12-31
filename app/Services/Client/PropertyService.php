@@ -7,6 +7,7 @@ use App\Enum\PropertyStatusEnum;
 use App\Enum\UserTypeEnum;
 use App\Http\Requests\Api\V1\Client\PropertyRequest;
 use App\Models\Broker;
+use App\Models\City;
 use App\Models\Company;
 use App\Models\Compound;
 use App\Models\Property;
@@ -71,6 +72,10 @@ class PropertyService
         $amenities = $validated['amenities'] ?? [];
         $data = Arr::except($validated, ['amenities', 'cover', 'gallery', 'remove_gallery_ids']);
 
+        if (! empty($data['city_id']) && empty($data['governorate_id'])) {
+            $data['governorate_id'] = City::find($data['city_id'])?->governorate_id;
+        }
+
         if (! empty($data['compound_id']) && blank($data['compound_name'] ?? null)) {
             $data['compound_name'] = Compound::find($data['compound_id'])?->name;
         }
@@ -119,6 +124,10 @@ class PropertyService
         $amenities = $validated['amenities'] ?? [];
         $removeGalleryIds = array_values(array_filter(array_map('intval', $validated['remove_gallery_ids'] ?? [])));
         $data = Arr::except($validated, ['amenities', 'cover', 'gallery', 'remove_gallery_ids']);
+
+        if (! empty($data['city_id']) && empty($data['governorate_id'])) {
+            $data['governorate_id'] = City::find($data['city_id'])?->governorate_id;
+        }
 
         if (! empty($data['compound_id']) && blank($data['compound_name'] ?? null)) {
             $data['compound_name'] = Compound::find($data['compound_id'])?->name;

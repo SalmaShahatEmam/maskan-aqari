@@ -69,6 +69,7 @@ class Property extends Model implements HasMedia
         'finishing_type' => FinishingTypeEnum::class,
         'availability_type' => AvailabilityTypeEnum::class,
         'status' => PropertyStatusEnum::class,
+        'governorate_id' => 'integer',
         'compound_id' => 'integer',
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
@@ -93,6 +94,7 @@ class Property extends Model implements HasMedia
         'search',
         'property_code',
         'property_type',
+        'governorate_id',
         'city_id',
         'location_id',
         'compound_id',
@@ -167,6 +169,11 @@ class Property extends Model implements HasMedia
     public function scopeOfProperty_type(Builder $query, string $type): Builder
     {
         return $query->where('property_type', $type);
+    }
+
+    public function scopeOfGovernorate_id(Builder $query, mixed $governorateId): Builder
+    {
+        return $query->where('governorate_id', $governorateId);
     }
 
     public function scopeOfCity_id(Builder $query, mixed $cityId): Builder

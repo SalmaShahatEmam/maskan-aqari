@@ -29,6 +29,7 @@ class PropertyRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:5000'],
 
             // Step 2: Location
+            'governorate_id' => ['nullable', 'integer', 'exists:governorates,id'],
             'city_id' => ['nullable', 'exists:cities,id'],
             'location_id' => ['nullable', 'exists:locations,id'],
             'compound_id' => ['nullable', 'integer', 'exists:compounds,id'],
@@ -96,6 +97,7 @@ class PropertyRequest extends FormRequest
             'title' => __('Property Title'),
             'property_type' => __('Property Type'),
             'description' => __('Description'),
+            'governorate_id' => __('Governorate'),
             'city_id' => __('City'),
             'location_id' => __('Location'),
             'compound_name' => __('Compound Name'),

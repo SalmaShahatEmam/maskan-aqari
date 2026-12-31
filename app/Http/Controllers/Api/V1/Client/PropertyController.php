@@ -22,7 +22,7 @@ class PropertyController extends BaseApiController
         private readonly PropertyService $propertyService
     ) {
         parent::__construct($repository, PropertyResource::class, 'properties');
-        $this->relations = ['city', 'location', 'compound', 'amenities', 'publisher', 'employee', 'createdBy'];
+        $this->relations = ['governorate', 'city', 'location', 'compound', 'amenities', 'publisher', 'employee', 'createdBy'];
     }
 
     /**
