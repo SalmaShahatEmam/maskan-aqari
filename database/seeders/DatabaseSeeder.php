@@ -19,9 +19,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             UserSeeder::class,
             RoleSeeder::class,
-            GovernorateSeeder::class,
-            CitySeeder::class,
-            LocationSeeder::class,
+            EgyptGeoSeeder::class,
             ItemSeeder::class,
             OrderSeeder::class,
         ]);
