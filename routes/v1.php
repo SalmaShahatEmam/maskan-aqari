@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Client\CheckoutController;
 use App\Http\Controllers\Api\V1\Client\CompanyCommissionPlanController;
 use App\Http\Controllers\Api\V1\Client\CompanyProfileController;
 use App\Http\Controllers\Api\V1\Client\EmployeeController;
+use App\Http\Controllers\Api\V1\Client\EmployeePhoneChangeRequestController;
 use App\Http\Controllers\Api\V1\Client\FaqController;
 use App\Http\Controllers\Api\V1\Client\ItemController;
 use App\Http\Controllers\Api\V1\Client\LookupController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\V1\Client\OrderController;
 use App\Http\Controllers\Api\V1\Client\PrivacyPolicyController;
 use App\Http\Controllers\Api\V1\Client\PropertyController;
 use App\Http\Controllers\Api\V1\Client\SavedPropertyController;
+use App\Http\Controllers\Api\V1\Client\TermsAndConditionsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,7 +40,9 @@ Route::get('locations', [LookupController::class, 'locations']);
 Route::get('compounds', [LookupController::class, 'compounds']);
 Route::get('amenities', [AmenityController::class, 'index']);
 Route::get('faqs', [FaqController::class, 'index']);
+Route::post('faqs/{faq}/feedback', [FaqController::class, 'feedback']);
 Route::get('privacy-policy', [PrivacyPolicyController::class, 'index']);
+Route::get('terms-and-conditions', [TermsAndConditionsController::class, 'index']);
 Route::get('properties', [PropertyController::class, 'index']);
 Route::get('properties/{property}', [PropertyController::class, 'show']);
 
@@ -73,6 +77,10 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/{employee}/resend-invitation', 'resendInvitation');
         Route::delete('/{employee}', 'destroy');
     });
+
+    Route::post('company/employees/{employee}/phone-change-requests', [EmployeePhoneChangeRequestController::class, 'store']);
+    Route::get('company/phone-change-requests', [EmployeePhoneChangeRequestController::class, 'index']);
+    Route::post('company/phone-change-requests/{phoneChangeRequest}/review', [EmployeePhoneChangeRequestController::class, 'review']);
 
     Route::post('properties', [PropertyController::class, 'store']);
     Route::match(['put', 'patch'], 'properties/{property}', [PropertyController::class, 'update']);

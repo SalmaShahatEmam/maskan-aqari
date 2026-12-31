@@ -6,6 +6,7 @@ use App\Traits\ModelTrait;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
 class Faq extends Model
@@ -49,5 +50,10 @@ class Faq extends Model
     public function scopeOfIs_active(Builder $query, mixed $isActive): Builder
     {
         return $query->where('is_active', filter_var($isActive, FILTER_VALIDATE_BOOLEAN));
+    }
+
+    public function feedbacks(): HasMany
+    {
+        return $this->hasMany(FaqFeedback::class, 'faq_id');
     }
 }
