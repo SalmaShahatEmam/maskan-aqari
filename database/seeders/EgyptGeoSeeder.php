@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\File;
 class EgyptGeoSeeder extends Seeder
 {
     /**
-     * Seed Egypt's full 3-level hierarchy (Governorate -> City -> District/Location)
+     * Seed Egypt's full bilingual hierarchy (Governorate -> Division/City -> Sub-area/Location)
      * from database/seeders/data/egypt_hierarchy.json.
      */
     public function run(): void
@@ -24,9 +24,6 @@ class EgyptGeoSeeder extends Seeder
 
             return;
         }
-
-        $citySeq = 1;
-        $districtSeq = 1;
 
         foreach ($payload['governorates'] as $govData) {
             $govId = (int) $govData['id'];
@@ -44,41 +41,38 @@ class EgyptGeoSeeder extends Seeder
                 ]
             );
 
-            foreach ($govData['cities'] ?? [] as $cityData) {
-                $cityNameAr = $cityData['name_ar'];
-                $cityNameEn = $cityData['name_en'] ?? $cityNameAr;
+            foreach ($govData['divisions'] ?? [] as $division) {
+                $divisionId = (int) $division['id'];
+                $divisionNameAr = $division['name_ar'];
+                $divisionNameEn = $division['name_en'] ?? $divisionNameAr;
 
                 $city = City::query()->updateOrCreate(
-                    ['id' => $citySeq],
+                    ['id' => $divisionId],
                     [
                         'governorate_id' => $governorate->id,
                         'name' => [
-                            'ar' => $cityNameAr,
-                            'en' => $cityNameEn,
+                            'ar' => $divisionNameAr,
+                            'en' => $divisionNameEn,
                         ],
                         'is_active' => true,
                     ]
                 );
 
-                foreach ($cityData['districts'] ?? [] as $districtNameAr) {
-                    $districtCode = 'EG-D-' . str_pad((string) $districtSeq, 4, '0', STR_PAD_LEFT);
+                foreach ($division['sub_areas'] ?? [] as $index => $subAreaName) {
+                    $subCode = 'EG-D-' . $divisionId . '-' . str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
 
                     Location::query()->updateOrCreate(
-                        ['code' => $districtCode],
+                        ['code' => $subCode],
                         [
                             'city_id' => $city->id,
                             'name' => [
-                                'ar' => $districtNameAr,
-                                'en' => $districtNameAr,
+                                'ar' => $subAreaName,
+                                'en' => $subAreaName,
                             ],
                             'is_active' => true,
                         ]
                     );
-
-                    $districtSeq++;
                 }
-
-                $citySeq++;
             }
         }
     }
