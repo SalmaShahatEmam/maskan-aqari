@@ -146,13 +146,16 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 'accounts' => NavigationGroup::make()
                     ->label(fn (): string => __('filament.nav_groups.accounts'))
-                    ->collapsible(false),
+                    ->collapsible(true)
+                    ->collapsed(false),
                 'properties' => NavigationGroup::make()
                     ->label(fn (): string => __('filament.nav_groups.properties'))
-                    ->collapsible(false),
+                    ->collapsible(true)
+                    ->collapsed(false),
                 'content' => NavigationGroup::make()
                     ->label(fn (): string => __('filament.nav_groups.content'))
-                    ->collapsible(false),
+                    ->collapsible(true)
+                    ->collapsed(false),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
