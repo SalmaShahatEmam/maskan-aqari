@@ -527,6 +527,9 @@ class AuthClientService extends AuthAbstract
             return;
         }
 
+        $accessToken = $user->access_token;
+        unset($user->access_token);
+
         DB::transaction(function () use ($user): void {
             if ($user->status === UserStatusEnum::PENDING) {
                 $user->update([
@@ -542,6 +545,10 @@ class AuthClientService extends AuthAbstract
                 ]);
             }
         });
+
+        if ($accessToken !== null) {
+            $user->access_token = $accessToken;
+        }
     }
 
     public function resendEmployeeInvitation(User $owner, int $employeeId): User
