@@ -13,6 +13,7 @@ use App\Models\Broker;
 use App\Models\Company;
 use App\Models\Owner;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
@@ -125,9 +126,16 @@ class PropertyResource extends JsonResource
         ];
     }
 
+    private function resolveCurrentUser(Request $request): ?User
+    {
+        $user = $request->user('api') ?? auth('api')->user() ?? $request->user();
+
+        return $user instanceof User ? $user : null;
+    }
+
     private function isMine(Request $request): bool
     {
-        $user = $request->user();
+        $user = $this->resolveCurrentUser($request);
 
         if ($user === null) {
             return false;
@@ -176,13 +184,13 @@ class PropertyResource extends JsonResource
 
     private function canDelete(Request $request): bool
     {
-        $user = $request->user();
+        $user = $this->resolveCurrentUser($request);
 
         if ($user === null) {
             return false;
         }
 
-        $belongsToSameCompany = $this->publisher_type === Company::class
+        $belongsToSameCompany = in_array($this->publisher_type, [Company::class, 'Company'], true)
             && $user->company_id !== null
             && (int) $this->publisher_id === (int) $user->company_id;
 
@@ -202,7 +210,7 @@ class PropertyResource extends JsonResource
 
     private function canViewSensitiveFields(Request $request): bool
     {
-        $user = $request->user();
+        $user = $this->resolveCurrentUser($request);
 
         if ($user === null) {
             return false;
@@ -244,7 +252,7 @@ class PropertyResource extends JsonResource
 
     private function isSavedByCurrentUser(Request $request): bool
     {
-        $user = $request->user();
+        $user = $this->resolveCurrentUser($request);
 
         if ($user === null) {
             return false;
