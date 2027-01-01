@@ -66,8 +66,15 @@ class PropertyResource extends JsonResource
                 ? $this->property_type->value
                 : $this->property_type,
             'description' => $this->description,
-            'governorate_id' => $this->governorate_id,
-            'governorate' => new GovernorateResource($this->whenLoaded('governorate')),
+            'governorate_id' => $this->governorate_id ?? $this->city?->governorate_id,
+            'governorate' => $this->when(
+                $this->relationLoaded('governorate') || ($this->relationLoaded('city') && $this->city?->relationLoaded('governorate')),
+                function () {
+                    $governorate = $this->governorate ?? $this->city?->governorate;
+
+                    return $governorate ? new GovernorateResource($governorate) : null;
+                }
+            ),
             'city' => new CityResource($this->whenLoaded('city')),
             'location' => new LocationResource($this->whenLoaded('location')),
             'compound_id' => $this->compound_id,
