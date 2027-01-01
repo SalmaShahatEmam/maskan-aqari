@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Client\AmenityController;
 use App\Http\Controllers\Api\V1\Client\AuthController;
+use App\Http\Controllers\Api\V1\Client\BrokerPdfController;
 use App\Http\Controllers\Api\V1\Client\CheckoutController;
 use App\Http\Controllers\Api\V1\Client\CompanyCommissionPlanController;
 use App\Http\Controllers\Api\V1\Client\CompanyProfileController;
@@ -51,6 +52,7 @@ Route::middleware(['auth:api'])->group(function () {
     Route::get('broker/home', [PropertyController::class, 'brokerHome']);
     Route::get('broker/properties', [PropertyController::class, 'brokerIndex']);
     Route::post('broker/properties', [PropertyController::class, 'store']);
+    Route::post('broker/properties/export-pdf', [BrokerPdfController::class, 'generate']);
     Route::post('company/register', [AuthController::class, 'companyCreateAccount']);
     Route::post('owner/register', [AuthController::class, 'ownerCreateAccount']);
 

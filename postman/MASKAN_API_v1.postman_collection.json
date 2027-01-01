@@ -344,6 +344,22 @@
             },
             "url": "{{base_url}}/api/v1/broker/properties"
           }
+        },
+        {
+          "name": "Broker Export Properties PDF",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept-Language", "value": "{{locale}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"properties\": [\n    {\n      \"property_id\": 1,\n      \"daily_price\": 2500,\n      \"monthly_price\": 26000,\n      \"yearly_price\": 280000\n    }\n  ],\n  \"show_phone\": true,\n  \"show_whatsapp\": true,\n  \"show_brand\": true,\n  \"include_map\": true,\n  \"download\": false\n}"
+            },
+            "url": "{{base_url}}/api/v1/broker/properties/export-pdf"
+          }
         }
       ]
     },
