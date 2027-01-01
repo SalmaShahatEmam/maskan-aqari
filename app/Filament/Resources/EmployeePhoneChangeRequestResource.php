@@ -148,18 +148,16 @@ class EmployeePhoneChangeRequestResource extends Resource
                 Tables\Columns\TextColumn::make('employee.name')
                     ->label($isAr ? 'الموظف' : 'Employee')
                     ->searchable()
-                    ->weight('semibold'),
-                Tables\Columns\TextColumn::make('company.name')
-                    ->label($isAr ? 'الشركة' : 'Company')
-                    ->searchable()
-                    ->placeholder('—'),
-                Tables\Columns\TextColumn::make('old_mobile')
-                    ->label($isAr ? 'الرقم القديم' : 'Old Mobile')
-                    ->formatStateUsing(fn (EmployeePhoneChangeRequest $record): string => trim(($record->old_country_code ?? '') . ' ' . $record->old_mobile))
-                    ->copyable(),
+                    ->weight('semibold')
+                    ->limit(24)
+                    ->tooltip(fn (EmployeePhoneChangeRequest $record): ?string => $record->employee?->name)
+                    ->description(fn (EmployeePhoneChangeRequest $record): ?string => $record->company?->name
+                        ? str($record->company->name)->limit(28)->toString()
+                        : null),
                 Tables\Columns\TextColumn::make('new_mobile')
                     ->label($isAr ? 'الرقم الجديد' : 'New Mobile')
                     ->formatStateUsing(fn (EmployeePhoneChangeRequest $record): string => trim(($record->new_country_code ?? '') . ' ' . $record->new_mobile))
+                    ->description(fn (EmployeePhoneChangeRequest $record): string => ($isAr ? 'القديم: ' : 'Old: ') . trim(($record->old_country_code ?? '') . ' ' . $record->old_mobile))
                     ->copyable()
                     ->weight('semibold'),
                 Tables\Columns\TextColumn::make('status')
@@ -176,15 +174,15 @@ class EmployeePhoneChangeRequestResource extends Resource
                         default => $isAr ? 'قيد المراجعة' : 'Pending',
                     })
                     ->sortable(),
-                Tables\Columns\TextColumn::make('reviewed_at')
-                    ->label($isAr ? 'تاريخ المراجعة' : 'Reviewed At')
-                    ->dateTime()
-                    ->placeholder('—')
-                    ->toggleable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label($isAr ? 'تاريخ الطلب' : 'Requested At')
-                    ->dateTime()
+                    ->dateTime('Y-m-d H:i')
                     ->sortable(),
+                Tables\Columns\TextColumn::make('reviewed_at')
+                    ->label($isAr ? 'تاريخ المراجعة' : 'Reviewed At')
+                    ->dateTime('Y-m-d H:i')
+                    ->placeholder('—')
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
@@ -201,82 +199,84 @@ class EmployeePhoneChangeRequestResource extends Resource
                     ->preload(),
             ])
             ->actions([
-                Tables\Actions\Action::make('approve')
-                    ->label($isAr ? 'قبول' : 'Approve')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->visible(fn (EmployeePhoneChangeRequest $record): bool => $record->status === EmployeePhoneChangeRequest::STATUS_PENDING)
-                    ->action(function (EmployeePhoneChangeRequest $record) use ($isAr): void {
-                        try {
-                            DB::transaction(function () use ($record): void {
-                                $employee = $record->employee;
-                                if (! $employee) {
-                                    throw ValidationException::withMessages([
-                                        'employee_id' => [__('Employee not found')],
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('approve')
+                        ->label($isAr ? 'قبول' : 'Approve')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->requiresConfirmation()
+                        ->visible(fn (EmployeePhoneChangeRequest $record): bool => $record->status === EmployeePhoneChangeRequest::STATUS_PENDING)
+                        ->action(function (EmployeePhoneChangeRequest $record) use ($isAr): void {
+                            try {
+                                DB::transaction(function () use ($record): void {
+                                    $employee = $record->employee;
+                                    if (! $employee) {
+                                        throw ValidationException::withMessages([
+                                            'employee_id' => [__('Employee not found')],
+                                        ]);
+                                    }
+
+                                    $updateData = [
+                                        'mobile' => $record->new_mobile,
+                                        'country_code' => $record->new_country_code,
+                                    ];
+                                    if (! is_null($record->new_whatsapp)) {
+                                        $updateData['whatsapp'] = $record->new_whatsapp;
+                                    }
+                                    if (! is_null($record->new_whatsapp_country_code)) {
+                                        $updateData['whatsapp_country_code'] = $record->new_whatsapp_country_code;
+                                    }
+
+                                    $employee->update($updateData);
+                                    $employee->user?->update(['mobile' => $record->new_mobile]);
+
+                                    $record->update([
+                                        'status' => EmployeePhoneChangeRequest::STATUS_APPROVED,
+                                        'reviewed_by' => auth()->id(),
+                                        'reviewed_at' => now(),
+                                        'rejection_reason' => null,
                                     ]);
-                                }
+                                });
 
-                                $updateData = [
-                                    'mobile' => $record->new_mobile,
-                                    'country_code' => $record->new_country_code,
-                                ];
-                                if (! is_null($record->new_whatsapp)) {
-                                    $updateData['whatsapp'] = $record->new_whatsapp;
-                                }
-                                if (! is_null($record->new_whatsapp_country_code)) {
-                                    $updateData['whatsapp_country_code'] = $record->new_whatsapp_country_code;
-                                }
-
-                                $employee->update($updateData);
-                                $employee->user?->update(['mobile' => $record->new_mobile]);
-
-                                $record->update([
-                                    'status' => EmployeePhoneChangeRequest::STATUS_APPROVED,
-                                    'reviewed_by' => auth()->id(),
-                                    'reviewed_at' => now(),
-                                    'rejection_reason' => null,
-                                ]);
-                            });
+                                Notification::make()
+                                    ->title($isAr ? 'تم قبول الطلب وتحديث رقم الموظف' : 'Request approved and phone updated')
+                                    ->success()
+                                    ->send();
+                            } catch (\Throwable $e) {
+                                Notification::make()
+                                    ->title($e->getMessage())
+                                    ->danger()
+                                    ->send();
+                            }
+                        }),
+                    Tables\Actions\Action::make('reject')
+                        ->label($isAr ? 'رفض' : 'Reject')
+                        ->icon('heroicon-o-x-circle')
+                        ->color('danger')
+                        ->visible(fn (EmployeePhoneChangeRequest $record): bool => $record->status === EmployeePhoneChangeRequest::STATUS_PENDING)
+                        ->form([
+                            Forms\Components\Textarea::make('rejection_reason')
+                                ->label($isAr ? 'سبب الرفض' : 'Rejection Reason')
+                                ->required()
+                                ->rows(3)
+                                ->maxLength(1000),
+                        ])
+                        ->action(function (EmployeePhoneChangeRequest $record, array $data) use ($isAr): void {
+                            $record->update([
+                                'status' => EmployeePhoneChangeRequest::STATUS_REJECTED,
+                                'reviewed_by' => auth()->id(),
+                                'reviewed_at' => now(),
+                                'rejection_reason' => $data['rejection_reason'],
+                            ]);
 
                             Notification::make()
-                                ->title($isAr ? 'تم قبول الطلب وتحديث رقم الموظف' : 'Request approved and phone updated')
-                                ->success()
+                                ->title($isAr ? 'تم رفض الطلب' : 'Request rejected')
+                                ->warning()
                                 ->send();
-                        } catch (\Throwable $e) {
-                            Notification::make()
-                                ->title($e->getMessage())
-                                ->danger()
-                                ->send();
-                        }
-                    }),
-                Tables\Actions\Action::make('reject')
-                    ->label($isAr ? 'رفض' : 'Reject')
-                    ->icon('heroicon-o-x-circle')
-                    ->color('danger')
-                    ->visible(fn (EmployeePhoneChangeRequest $record): bool => $record->status === EmployeePhoneChangeRequest::STATUS_PENDING)
-                    ->form([
-                        Forms\Components\Textarea::make('rejection_reason')
-                            ->label($isAr ? 'سبب الرفض' : 'Rejection Reason')
-                            ->required()
-                            ->rows(3)
-                            ->maxLength(1000),
-                    ])
-                    ->action(function (EmployeePhoneChangeRequest $record, array $data) use ($isAr): void {
-                        $record->update([
-                            'status' => EmployeePhoneChangeRequest::STATUS_REJECTED,
-                            'reviewed_by' => auth()->id(),
-                            'reviewed_at' => now(),
-                            'rejection_reason' => $data['rejection_reason'],
-                        ]);
-
-                        Notification::make()
-                            ->title($isAr ? 'تم رفض الطلب' : 'Request rejected')
-                            ->warning()
-                            ->send();
-                    }),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                        }),
+                    Tables\Actions\EditAction::make(),
+                    Tables\Actions\DeleteAction::make(),
+                ]),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
