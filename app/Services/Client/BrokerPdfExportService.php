@@ -29,8 +29,7 @@ class BrokerPdfExportService
     public function generate(User $user, array $validated): array
     {
         $presenter = $this->resolvePresenter($user);
-        $locale = (string) ($validated['locale'] ?? app()->getLocale());
-        $locale = in_array($locale, ['ar', 'en'], true) ? $locale : 'ar';
+        $locale = 'ar';
 
         $itemsInput = $validated['properties'];
         $propertyIds = array_values(array_map(fn (array $item): int => (int) $item['property_id'], $itemsInput));

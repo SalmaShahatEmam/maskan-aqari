@@ -16,7 +16,6 @@ use Illuminate\Foundation\Http\FormRequest;
  * @bodyParam show_brand boolean optional Show broker public logo and public brand name. Defaults to true. Example: true
  * @bodyParam include_map boolean optional Include property general location and Google Maps link. Defaults to true. Example: true
  * @bodyParam download boolean optional If true, streams the PDF binary directly; if false (default), returns JSON with pdf_url. Example: false
- * @bodyParam locale string optional Brochure language: ar or en (defaults to Accept-Language header). Example: ar
  */
 class GenerateBrokerPropertiesPdfRequest extends FormRequest
 {
@@ -39,7 +38,6 @@ class GenerateBrokerPropertiesPdfRequest extends FormRequest
             'show_brand' => ['sometimes', 'boolean'],
             'include_map' => ['sometimes', 'boolean'],
             'download' => ['sometimes', 'boolean'],
-            'locale' => ['sometimes', 'string', 'in:ar,en'],
         ];
     }
 
